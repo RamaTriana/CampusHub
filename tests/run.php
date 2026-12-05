@@ -2010,7 +2010,17 @@ $assert(
     'proposals need 3 days notice, block venue clashes, and rejections must explain why'
 );
 
-$expectedTests = 208;
+$checkinView = (string) file_get_contents(dirname(__DIR__) . '/app/Views/student/checkin.php');
+$assert(
+    str_contains($checkinView, 'data-scanner') && str_contains($checkinView, 'id="checkin-form"')
+        && is_file(dirname(__DIR__) . '/public/assets/js/qr-scanner.js')
+        && is_file(dirname(__DIR__) . '/public/assets/vendor/jsqr/jsQR.js')
+        && str_contains(\CampusHub\Core\SecurityHeaders::defaults()['Permissions-Policy'], 'camera=(self)')
+        && str_contains((string) file_get_contents(dirname(__DIR__) . '/app/Views/committee/attendance.php'), '/committee/attendance/update'),
+    'students can scan the check-in QR in the app (camera allowed for this site only); panitia keep manual attendance'
+);
+
+$expectedTests = 209;
 echo sprintf("\n%d/%d tests passed.\n", $passed, $expectedTests);
 $exitCode = $failed === 0 && $passed === $expectedTests ? 0 : 1;
 ob_end_flush();

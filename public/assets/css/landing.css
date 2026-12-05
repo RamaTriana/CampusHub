@@ -249,8 +249,6 @@ body.lp { background: var(--ch-surface); }
 .lp-role-list div:nth-child(2) { background: var(--pastel-mint); }
 .lp-role-list div:nth-child(3) { background: var(--pastel-peach); }
 .lp-role-list dt::before { margin-right: 8px; }
-.lp-role-list div:nth-child(1) dt::before { content: "🎓"; }
-.lp-role-list div:nth-child(2) dt::before { content: "🧑‍💼"; }
-.lp-role-list div:nth-child(3) dt::before { content: "🛠️"; }
 .lp-footer { margin: 0 12px 12px; border-radius: 24px; border: 0; background: #fff; }
 .lp-empty { border-radius: 24px; }
+.lp-event:nth-child(n) { background: #fff; }

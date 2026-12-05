@@ -43,6 +43,7 @@ Browser ─▶ .htaccess ─▶ public/index.php ─▶ app/bootstrap.php ─▶
 
 - **Routing**: `routes/web.php` maps 80 routes (GET/POST) to controller methods, each with its middleware list.
 - **Security**: CSRF tokens on every POST, role-based access per route, prepared statements only, escaped output, a strict Content-Security-Policy (no inline scripts), `nosniff`/`DENY` framing headers, session ID rotation on login and a 2-hour idle timeout, login throttling (5 failures per account and IP in 15 minutes) with a constant-time check against username guessing, `.htaccess` blocking internal folders, and script execution blocked in every upload folder.
+- **Check-in**: panitia open a 15-minute session that shows a QR and a 6-letter code (full-screen mode for a projector, live countdown). Students scan it inside CampusHub (camera via BarcodeDetector or the vendored jsQR, Apache-2.0) or with any phone camera, or type the code. Panitia can still mark Hadir/Tidak manually. The in-app camera needs HTTPS (in Laragon: Menu → Apache → SSL → Enabled, then open https://campushub.test).
 - **Front end**: no build step. The landing page is a Three.js r170 scene (vendored in `public/assets/vendor/three`, MIT) loaded as a native ES module; the Plus Jakarta Sans (OFL) is self-hosted; the "bento ceria" theme uses pastel tiles, ink indigo #1e1b4b and iris #4b3be8. Nothing is fetched from Google or a JS CDN, so it runs offline on Laragon.
 
 ### Folder structure

@@ -503,3 +503,41 @@ a.ch-tile:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); }
   .ch-event-row { grid-template-columns: 64px minmax(0, 1fr); }
   .ch-event-row .ch-pill, .ch-event-row-actions { grid-column: 2; justify-self: start; }
 }
+
+/* ---- Refinement: fewer pastels, sharper tiles ---------------------------------
+   Stat tiles are white with one coloured icon chip and a coloured accent; only
+   the greeting (iris) and the ring (ink) tiles carry full colour. */
+.ch-tile { border: 1px solid rgba(30, 27, 75, .06); }
+.ch-tile--lilac { --accent: #4b3be8; --accent-bg: #ece9ff; }
+.ch-tile--mint { --accent: #0f8a5f; --accent-bg: #dcf5ea; }
+.ch-tile--peach { --accent: #c2541a; --accent-bg: #ffe8d9; }
+.ch-tile--sky { --accent: #1d6fc2; --accent-bg: #e0efff; }
+.ch-tile--lemon { --accent: #a16c00; --accent-bg: #fff1c7; }
+.ch-tile--pink { --accent: #c0264f; --accent-bg: #ffe3ea; }
+.ch-tile--lilac, .ch-tile--mint, .ch-tile--peach, .ch-tile--sky, .ch-tile--lemon, .ch-tile--pink { background: #fff; }
+.ch-tile[class*="ch-tile--"]:not(.ch-tile--ink):not(.ch-tile--iris) .ch-tile-label { color: var(--ch-text-soft) !important; opacity: 1; }
+.ch-tile[class*="ch-tile--"]:not(.ch-tile--ink):not(.ch-tile--iris) .ch-tile-value { color: var(--ch-primary) !important; }
+.ch-tile[class*="ch-tile--"]:not(.ch-tile--ink):not(.ch-tile--iris) .ch-tile-hint { color: var(--accent) !important; opacity: 1; font-weight: 600; }
+.ch-tile .ch-meter { background: var(--accent-bg, #eee); }
+.ch-tile .ch-meter span { background: var(--accent, var(--ch-secondary)); }
+.ch-tile-icon {
+  position: absolute; top: 18px; right: 18px;
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px;
+  background: var(--accent-bg, var(--ch-surface-low)); color: var(--accent, var(--ch-secondary));
+}
+.ch-tile-icon .ch-i { width: 22px; height: 22px; }
+.ch-tile:not(.ch-tile--iris):not(.ch-tile--ink):hover .ch-tile-icon { background: var(--accent, var(--ch-secondary)); color: #fff; }
+.ch-tile-icon { transition: background-color .2s ease, color .2s ease; }
+.ch-tile-value { margin-top: 6px; }
+.ch-chip-action .ch-i { width: 16px; height: 16px; }
+.ch-event-row-thumb .ch-i { width: 24px; height: 24px; color: var(--ch-secondary); }
+.ch-rank li, .ch-org-activity li { background: var(--ch-surface); }
+.ch-tile--lemon .ch-rank-no { background: var(--accent-bg); color: var(--accent); }
+.ch-rank li:first-child .ch-rank-no { background: var(--ch-primary); color: #fff; }
+.ch-progress { background: var(--ch-surface-low); }
+.ch-agenda time { background: var(--ch-surface); box-shadow: none; }
+.ch-hello { background: radial-gradient(120% 140% at 100% 0%, #7c6cff 0%, #4b3be8 45%, #2a1fa8 100%) !important; }
+.ch-hello-art { opacity: .55; }
+.ch-search-tile { background: radial-gradient(120% 140% at 100% 0%, #7c6cff 0%, #4b3be8 45%, #2a1fa8 100%) !important; }
+.ch-org-grid li .ch-org-card { background: #fff !important; }
+.ch-pinned:nth-child(n) { background: #fff; }

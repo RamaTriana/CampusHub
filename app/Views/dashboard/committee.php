@@ -28,12 +28,12 @@ $checkinEvents = array_values(array_filter($events, static fn (array $e): bool =
     <div class="ch-bento" aria-labelledby="committee-overview-title">
         <section class="ch-tile ch-tile--iris ch-hello ch-span-8">
             <p class="ch-hello-date"><?= View::escape(ch_day(date('Y-m-d')) . ', ' . ch_date(date('Y-m-d'), true)) ?></p>
-            <h1 id="committee-overview-title">Halo, <?= View::escape(explode(' ', $committeeName)[0]) ?> 👋</h1>
+            <h1 id="committee-overview-title">Halo, <?= View::escape(explode(' ', $committeeName)[0]) ?></h1>
             <p>Kelola event organisasimu, dari proposal sampai sertifikat.</p>
             <div class="ch-hello-actions">
-                <a class="ch-chip-action ch-chip-action--solid" href="/committee/proposals/form">✍️ Ajukan event</a>
-                <a class="ch-chip-action" href="/committee/attendance">📲 Buka check-in QR</a>
-                <a class="ch-chip-action" href="/committee/participants/export">⬇️ Export peserta</a>
+                <a class="ch-chip-action ch-chip-action--solid" href="/committee/proposals/form"><?= ch_icon('pen') ?>Ajukan event</a>
+                <a class="ch-chip-action" href="/committee/attendance"><?= ch_icon('scan') ?>Buka check-in QR</a>
+                <a class="ch-chip-action" href="/committee/participants/export"><?= ch_icon('download') ?>Export peserta</a>
             </div>
             <svg class="ch-hello-art" viewBox="0 0 240 200" aria-hidden="true">
                 <path d="M20 200V120h22v-18h14V84h14v116zM96 200V84h14v18h14v18h22v80z" fill="#fff" opacity=".16"/>
@@ -41,25 +41,25 @@ $checkinEvents = array_values(array_filter($events, static fn (array $e): bool =
             </svg>
         </section>
         <a class="ch-tile ch-tile--lemon ch-span-4" href="/committee/attendance">
-            <span class="ch-emoji" aria-hidden="true">🙋</span>
+            <span class="ch-tile-icon" aria-hidden="true"><?= ch_icon('users') ?></span>
             <span class="ch-tile-label">Peserta hari ini</span>
             <strong class="ch-tile-value"><?= (int) $stats['participants_today'] ?></strong>
             <span class="ch-tile-hint">pendaftaran disetujui untuk event hari ini</span>
         </a>
         <a class="ch-tile ch-tile--mint ch-span-4" href="/committee/events">
-            <span class="ch-emoji" aria-hidden="true">📋</span>
+            <span class="ch-tile-icon" aria-hidden="true"><?= ch_icon('clipboard') ?></span>
             <span class="ch-tile-label">Event ditugaskan</span>
             <strong class="ch-tile-value"><?= (int) $stats['events'] ?></strong>
             <span class="ch-tile-hint">semua event yang kamu pegang</span>
         </a>
         <a class="ch-tile ch-tile--peach ch-span-4" href="/committee/certificates">
-            <span class="ch-emoji" aria-hidden="true">📜</span>
+            <span class="ch-tile-icon" aria-hidden="true"><?= ch_icon('award') ?></span>
             <span class="ch-tile-label">Sertifikat terbit</span>
             <strong class="ch-tile-value"><?= (int) $stats['certificates'] ?></strong>
             <span class="ch-tile-hint">untuk peserta yang hadir</span>
         </a>
         <section class="ch-tile ch-tile--sky ch-span-4" aria-labelledby="checkin-title">
-            <span class="ch-emoji" aria-hidden="true">✅</span>
+            <span class="ch-tile-icon" aria-hidden="true"><?= ch_icon('check') ?></span>
             <div class="ch-tile-head"><h2 id="checkin-title">Progres check-in</h2></div>
             <?php if ($checkinEvents === []) : ?>
                 <p class="ch-admin-empty">Muncul setelah ada peserta yang disetujui.</p>
@@ -93,14 +93,14 @@ $checkinEvents = array_values(array_filter($events, static fn (array $e): bool =
                 <?php foreach ($events as $event) : ?>
                     <li class="ch-event-row <?= View::escape($accent($event)) ?>">
                         <span class="ch-event-row-thumb" aria-hidden="true">
-                            <?php if (($event['poster_url'] ?? null) !== null) : ?><img src="<?= View::escape((string) $event['poster_url']) ?>" alt="" loading="lazy"><?php else : ?>📅<?php endif; ?>
+                            <?php if (($event['poster_url'] ?? null) !== null) : ?><img src="<?= View::escape((string) $event['poster_url']) ?>" alt="" loading="lazy"><?php else : ?><?= ch_icon('calendar') ?><?php endif; ?>
                         </span>
                         <div class="ch-event-row-body">
                             <h3><?= View::escape((string) $event['judul']) ?></h3>
                             <p>
-                                <span>🗓️ <?= View::escape(ch_date((string) $event['tanggal'])) ?></span>
-                                <span>📍 <?= View::escape((string) ($event['lokasi'] ?? '')) ?></span>
-                                <span>👥 <?= (int) ($event['total_registrations'] ?? 0) ?> pendaftar, <?= (int) ($event['approved_participants'] ?? 0) ?> disetujui</span>
+                                <span><?= View::escape(ch_date((string) $event['tanggal'])) ?></span>
+                                <span><?= View::escape((string) ($event['lokasi'] ?? '')) ?></span>
+                                <span><?= (int) ($event['total_registrations'] ?? 0) ?> pendaftar, <?= (int) ($event['approved_participants'] ?? 0) ?> disetujui</span>
                             </p>
                         </div>
                         <span class="ch-pill <?= View::escape(ch_tone((string) $event['status'])) ?>"><?= View::escape((string) $event['tanggal'] === $today ? 'Hari ini' : (string) $event['status']) ?></span>

@@ -194,4 +194,3 @@ body.au { background: var(--ch-surface); }
 .au-reveal { color: var(--ch-secondary); }
 .au-reveal:hover { background: var(--ch-secondary-container); }
 .au-switch a, .au-back:hover { color: var(--ch-secondary); }
-.au h1::after { content: " 👋"; }

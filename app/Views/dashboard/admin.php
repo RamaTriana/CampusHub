@@ -56,13 +56,13 @@ $todo = ($pending > 0 ? 1 : 0) + ($drafts > 0 ? 1 : 0) + ($proposalsWaiting > 0 
             <div class="ch-bento">
                 <section class="ch-tile ch-tile--iris ch-hello ch-span-8" aria-labelledby="admin-hello">
                     <p class="ch-hello-date"><?= View::escape(['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'][(int) date('w')] . ', ' . ch_date(date('Y-m-d'), true)) ?></p>
-                    <h1 id="admin-hello"><?= View::escape($greeting) ?>, <?= View::escape(explode(' ', $adminName)[0]) ?> 👋</h1>
+                    <h1 id="admin-hello"><?= View::escape($greeting) ?>, <?= View::escape(explode(' ', $adminName)[0]) ?></h1>
                     <p><?= $todo > 0 ? 'Ada ' . (int) $todo . ' hal yang menunggu tindakanmu hari ini.' : 'Semua beres, tidak ada yang menunggu tindakanmu.' ?></p>
                     <div class="ch-hello-actions">
-                        <a class="ch-chip-action ch-chip-action--solid" href="/admin/proposals">📥 Tinjau proposal<?php if ($proposalsWaiting > 0) : ?><span class="ch-chip-count"><?= (int) $proposalsWaiting ?></span><?php endif; ?></a>
-                        <a class="ch-chip-action" href="/admin/participants?status=Menunggu">✅ Pendaftaran<?php if ($pending > 0) : ?><span class="ch-chip-count"><?= (int) $pending ?></span><?php endif; ?></a>
-                        <?php if ($drafts > 0) : ?><a class="ch-chip-action" href="/admin/event?status=Draft">📝 <?= (int) $drafts ?> draft</a><?php endif; ?>
-                        <a class="ch-chip-action" href="/admin/reports/export">⬇️ Export laporan</a>
+                        <a class="ch-chip-action ch-chip-action--solid" href="/admin/proposals"><?= ch_icon('inbox') ?>Tinjau proposal<?php if ($proposalsWaiting > 0) : ?><span class="ch-chip-count"><?= (int) $proposalsWaiting ?></span><?php endif; ?></a>
+                        <a class="ch-chip-action" href="/admin/participants?status=Menunggu"><?= ch_icon('check') ?>Pendaftaran<?php if ($pending > 0) : ?><span class="ch-chip-count"><?= (int) $pending ?></span><?php endif; ?></a>
+                        <?php if ($drafts > 0) : ?><a class="ch-chip-action" href="/admin/event?status=Draft"><?= ch_icon('pen') ?><?= (int) $drafts ?> draft</a><?php endif; ?>
+                        <a class="ch-chip-action" href="/admin/reports/export"><?= ch_icon('download') ?>Export laporan</a>
                     </div>
                     <svg class="ch-hello-art" viewBox="0 0 240 200" aria-hidden="true">
                         <path d="M20 200V120h22v-18h14V84h14v116zM96 200V84h14v18h14v18h22v80z" fill="#fff" opacity=".16"/>
@@ -81,26 +81,26 @@ $todo = ($pending > 0 ? 1 : 0) + ($drafts > 0 ? 1 : 0) + ($proposalsWaiting > 0 
                 </section>
 
                 <a class="ch-tile ch-tile--lilac ch-span-3" href="/admin/users">
-                    <span class="ch-emoji" aria-hidden="true">👥</span>
+                    <span class="ch-tile-icon" aria-hidden="true"><?= ch_icon('users') ?></span>
                     <span class="ch-tile-label">Pengguna</span>
                     <strong class="ch-tile-value"><?= number_format((int) ($stats['users'] ?? 0), 0, ',', '.') ?></strong>
                     <span class="ch-tile-hint">akun terdaftar</span>
                 </a>
                 <a class="ch-tile ch-tile--mint ch-span-3" href="/admin/organisasi/">
-                    <span class="ch-emoji" aria-hidden="true">🏛️</span>
+                    <span class="ch-tile-icon" aria-hidden="true"><?= ch_icon('building') ?></span>
                     <span class="ch-tile-label">Organisasi</span>
                     <strong class="ch-tile-value"><?= (int) ($stats['organizations'] ?? 0) ?></strong>
                     <span class="ch-tile-hint">HMJ, BEM, dan UKM</span>
                 </a>
                 <a class="ch-tile ch-tile--peach ch-span-3" href="/admin/event/">
-                    <span class="ch-emoji" aria-hidden="true">📅</span>
+                    <span class="ch-tile-icon" aria-hidden="true"><?= ch_icon('calendar') ?></span>
                     <span class="ch-tile-label">Event aktif</span>
                     <strong class="ch-tile-value"><?= (int) $published ?></strong>
                     <span class="ch-tile-hint">dari <?= (int) $events ?> event</span>
                     <span class="ch-meter" aria-hidden="true"><span style="width: <?= (int) $percent($published, $events) ?>%"></span></span>
                 </a>
                 <a class="ch-tile ch-tile--sky ch-span-3" href="/admin/participants">
-                    <span class="ch-emoji" aria-hidden="true">🎟️</span>
+                    <span class="ch-tile-icon" aria-hidden="true"><?= ch_icon('ticket') ?></span>
                     <span class="ch-tile-label">Pendaftaran</span>
                     <strong class="ch-tile-value"><?= number_format($registrations, 0, ',', '.') ?></strong>
                     <span class="ch-tile-hint"><?= (int) $pending ?> menunggu persetujuan</span>
@@ -123,7 +123,7 @@ $todo = ($pending > 0 ? 1 : 0) + ($drafts > 0 ? 1 : 0) + ($proposalsWaiting > 0 
                 </section>
 
                 <section class="ch-tile ch-tile--lemon ch-span-5" aria-labelledby="top-events-title">
-                    <span class="ch-emoji" aria-hidden="true">🔥</span>
+                    <span class="ch-tile-icon" aria-hidden="true"><?= ch_icon('flame') ?></span>
                     <div class="ch-tile-head"><h2 id="top-events-title">Paling diminati</h2></div>
                     <?php if ($topEvents === []) : ?>
                         <p class="ch-admin-empty">Belum ada pendaftaran.</p>
@@ -142,7 +142,7 @@ $todo = ($pending > 0 ? 1 : 0) + ($drafts > 0 ? 1 : 0) + ($proposalsWaiting > 0 
                 </section>
 
                 <section class="ch-tile ch-tile--mint ch-span-5" aria-labelledby="org-activity-title">
-                    <span class="ch-emoji" aria-hidden="true">🏆</span>
+                    <span class="ch-tile-icon" aria-hidden="true"><?= ch_icon('trophy') ?></span>
                     <div class="ch-tile-head"><h2 id="org-activity-title">Organisasi teraktif</h2></div>
                     <?php if ($organizationActivity === []) : ?>
                         <p class="ch-admin-empty">Belum ada organisasi.</p>
@@ -161,7 +161,7 @@ $todo = ($pending > 0 ? 1 : 0) + ($drafts > 0 ? 1 : 0) + ($proposalsWaiting > 0 
                 </section>
 
                 <section class="ch-tile ch-tile--sky ch-span-7" aria-labelledby="admin-upcoming-events">
-                    <span class="ch-emoji" aria-hidden="true">🗓️</span>
+                    <span class="ch-tile-icon" aria-hidden="true"><?= ch_icon('calendar') ?></span>
                     <div class="ch-tile-head"><h2 id="admin-upcoming-events">Segera berlangsung</h2></div>
                     <?php if ($upcomingEvents === []) : ?>
                         <p class="ch-admin-empty">Belum ada event terbit yang akan datang.</p>

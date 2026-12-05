@@ -25,7 +25,7 @@ $statusClass = static fn (string $status): string => match ($status) {
 <div class="ch-content">
     <div class="ch-bento">
         <section class="ch-tile ch-tile--iris ch-search-tile ch-span-8 ch-row-2" aria-labelledby="student-welcome-title">
-            <p class="ch-hello-date">Halo, <?= View::escape(explode(' ', $studentName)[0]) ?> 👋</p>
+            <p class="ch-hello-date">Halo, <?= View::escape(explode(' ', $studentName)[0]) ?></p>
             <h1 id="student-welcome-title">Mau ikut event apa minggu ini?</h1>
             <form class="ch-hero-search" action="/student/events" method="get" role="search">
                 <label class="ch-visually-hidden" for="hero-q">Cari event</label>
@@ -42,34 +42,33 @@ $statusClass = static fn (string $status): string => match ($status) {
                     <?php endforeach; ?>
                 </nav>
             <?php endif; ?>
-            <div class="ch-search-art" aria-hidden="true"><span>🎤</span><span>🏆</span><span>💻</span><span>🏓</span><span>📸</span><span>🌴</span></div>
-        </section>
+                    </section>
         <a class="ch-tile ch-tile--lilac ch-span-4" href="/student/registrations">
-            <span class="ch-emoji" aria-hidden="true">🎟️</span>
+            <span class="ch-tile-icon" aria-hidden="true"><?= ch_icon('ticket') ?></span>
             <span class="ch-tile-label">Event diikuti</span>
             <strong class="ch-tile-value"><?= (int) $stats['registrations'] ?></strong>
             <span class="ch-tile-hint">lihat tiketmu</span>
         </a>
         <a class="ch-tile ch-tile--lemon ch-span-4" href="/student/certificates">
-            <span class="ch-emoji" aria-hidden="true">🏅</span>
+            <span class="ch-tile-icon" aria-hidden="true"><?= ch_icon('award') ?></span>
             <span class="ch-tile-label">Sertifikat</span>
             <strong class="ch-tile-value"><?= (int) $stats['certificates'] ?></strong>
             <span class="ch-tile-hint">buka lemari piagam</span>
         </a>
         <a class="ch-tile ch-tile--mint ch-span-4" href="/student/schedule">
-            <span class="ch-emoji" aria-hidden="true">⏰</span>
+            <span class="ch-tile-icon" aria-hidden="true"><?= ch_icon('clock') ?></span>
             <span class="ch-tile-label">Event akan datang</span>
             <strong class="ch-tile-value"><?= (int) $stats['upcoming'] ?></strong>
             <span class="ch-tile-hint">yang sudah disetujui</span>
         </a>
         <a class="ch-tile ch-tile--pink ch-span-4" href="/student/checkin">
-            <span class="ch-emoji" aria-hidden="true">📲</span>
+            <span class="ch-tile-icon" aria-hidden="true"><?= ch_icon('scan') ?></span>
             <span class="ch-tile-label">Lagi di acara?</span>
             <strong class="ch-tile-value" style="font-size:1.6rem">Check-in sekarang</strong>
             <span class="ch-tile-hint">masukkan kode 6 huruf atau pindai QR</span>
         </a>
         <a class="ch-tile ch-tile--sky ch-span-4" href="/student/organizations">
-            <span class="ch-emoji" aria-hidden="true">🏛️</span>
+            <span class="ch-tile-icon" aria-hidden="true"><?= ch_icon('building') ?></span>
             <span class="ch-tile-label">Organisasi kampus</span>
             <strong class="ch-tile-value" style="font-size:1.6rem">Kenali HMJ &amp; UKM</strong>
             <span class="ch-tile-hint">lihat event dan galeri mereka</span>
@@ -79,7 +78,7 @@ $statusClass = static fn (string $status): string => match ($status) {
     <section aria-labelledby="open-events-title">
         <div class="ch-student-section-head">
             <div>
-                <h2 id="open-events-title">Event mendatang 🔥</h2>
+                <h2 id="open-events-title">Event mendatang</h2>
                 <p>Event yang dipublikasikan dan masih punya kuota.</p>
             </div>
             <a class="ch-link" href="/student/events">Lihat semua</a>
