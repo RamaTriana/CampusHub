@@ -19,7 +19,7 @@
     <meta name="viewport"
         content="width=device-width, initial-scale=1.0">
 
-    <title><?= $pageTitle; ?></title>
+    <title><?= \CampusHub\Core\View::escape((string) $pageTitle) ?></title>
 
     <meta
         name="description"

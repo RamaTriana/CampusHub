@@ -130,7 +130,7 @@ $documentation = is_array($documentation ?? null) ? $documentation : [];
                                         <?php endif; ?>
                                         <span><?= \CampusHub\Core\View::escape((string) ($event['nama_organisasi'] ?? '')) ?></span>
                                         <span><?= \CampusHub\Core\View::escape((string) ($event['lokasi'] ?? 'Lokasi belum ditentukan')) ?></span>
-                                        <span><?= (int) ($event['total_registrations'] ?? 0) ?> pendaftar · <?= $approvedParticipants ?> disetujui</span>
+                                        <span><?= (int) ($event['total_registrations'] ?? 0) ?> pendaftar · <?= (int) $approvedParticipants ?> disetujui</span>
                                     </div>
                                     <p class="ch-committee-event-description-preview"><?= \CampusHub\Core\View::escape(mb_strimwidth(trim(strip_tags((string) ($event['deskripsi'] ?? ''))), 0, 145, '…', 'UTF-8')) ?></p>
                                 </div>
@@ -211,12 +211,12 @@ $documentation = is_array($documentation ?? null) ? $documentation : [];
                                     <div class="ch-committee-checkin">
                                         <div>
                                             <span><?= \CampusHub\Core\View::escape((string) $event['judul']) ?></span>
-                                            <strong><?= $checkedIn ?>/<?= $approvedParticipants ?></strong>
+                                            <strong><?= (int) $checkedIn ?>/<?= (int) $approvedParticipants ?></strong>
                                         </div>
                                         <div class="ch-committee-progress" role="progressbar"
                                              aria-label="Progres check-in <?= \CampusHub\Core\View::escape((string) $event['judul']) ?>"
-                                             aria-valuenow="<?= $progress ?>" aria-valuemin="0" aria-valuemax="100">
-                                            <span style="width: <?= $progress ?>%"></span>
+                                             aria-valuenow="<?= (int) $progress ?>" aria-valuemin="0" aria-valuemax="100">
+                                            <span style="width: <?= (int) $progress ?>%"></span>
                                         </div>
                                     </div>
                                 <?php endforeach; ?>

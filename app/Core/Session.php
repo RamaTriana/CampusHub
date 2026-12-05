@@ -30,6 +30,24 @@ final class Session
         if (!session_start()) {
             throw new RuntimeException('Unable to start session.');
         }
+
+        self::expireIdleSession();
+    }
+
+    /** Signed-in sessions end after this many seconds without a request. */
+    public const IDLE_TIMEOUT_SECONDS = 7200;
+
+    private static function expireIdleSession(): void
+    {
+        $now = time();
+        $last = $_SESSION['_last_activity'] ?? null;
+
+        if (!empty($_SESSION['is_login']) && is_int($last) && $now - $last > self::IDLE_TIMEOUT_SECONDS) {
+            $_SESSION = [];
+            session_regenerate_id(true);
+        }
+
+        $_SESSION['_last_activity'] = $now;
     }
 
     public static function authenticate(array $user): void

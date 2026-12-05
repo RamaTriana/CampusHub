@@ -6,6 +6,7 @@ namespace CampusHub\Controllers;
 
 use CampusHub\Core\Controller;
 use CampusHub\Core\Flash;
+use CampusHub\Core\LoginThrottle;
 use CampusHub\Core\Request;
 use CampusHub\Core\Response;
 use CampusHub\Core\Session;
@@ -35,6 +36,15 @@ final class AuthController extends Controller
             return Response::redirect('/login');
         }
 
+        $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
+        $throttle = new LoginThrottle();
+        $wait = $throttle->retryAfter($username, $ip);
+
+        if ($wait > 0) {
+            Flash::set('Danger', 'Terlalu banyak percobaan login. Coba lagi dalam ' . (int) ceil($wait / 60) . ' menit.');
+            return Response::redirect('/login');
+        }
+
         try {
             $model = new AuthModel();
             $user = $model->findByUsername($username);
@@ -44,10 +54,15 @@ final class AuthController extends Controller
             return Response::redirect('/login');
         }
 
-        if (
-            $user === null
-            || !password_verify($password, (string) $user['password'])
-        ) {
+        // Always run one bcrypt check so response time does not reveal
+        // whether the username exists.
+        $passwordHash = $user === null
+            ? '$2y$10$nMdaDrbogm20nJOzMfI8E.9d0dYZ8YARNjWxx4nr4EgLs9y7RJk6G'
+            : (string) $user['password'];
+        $passwordOk = password_verify($password, $passwordHash);
+
+        if ($user === null || !$passwordOk) {
+            $throttle->recordFailure($username, $ip);
             Flash::set('Danger', 'Username atau password salah.');
             return Response::redirect('/login');
         }
@@ -63,6 +78,8 @@ final class AuthController extends Controller
             Flash::set('Danger', 'Role akun tidak dikenali.');
             return Response::redirect('/login');
         }
+
+        $throttle->clear($username, $ip);
 
         try {
             Session::authenticate($user);

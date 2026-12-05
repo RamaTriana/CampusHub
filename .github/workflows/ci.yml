@@ -95,7 +95,7 @@ jobs:
         run: mysql -h 127.0.0.1 -uroot -proot < database.sql
 
       - name: Run tests
-        run: php tests/run.php
+        run: php tests/security.php && php tests/run.php
 
   docker:
     name: Docker image and login end-to-end

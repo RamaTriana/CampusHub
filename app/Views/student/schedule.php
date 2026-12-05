@@ -26,7 +26,7 @@ $renderSchedule = static function (array $items): void { ?>
         <?php if ($upcomingPages > 1) : ?>
             <nav class="ch-admin-pagination" aria-label="Halaman jadwal mendatang">
                 <?php if ($upcomingPage > 1) : ?><a class="btn btn-outline btn-sm" href="?<?= \CampusHub\Core\View::escape(http_build_query(['upcoming_page' => $upcomingPage - 1, 'completed_page' => $completedPage])) ?>">Sebelumnya</a><?php endif; ?>
-                <span>Halaman <?= $upcomingPage ?> dari <?= $upcomingPages ?></span>
+                <span>Halaman <?= (int) $upcomingPage ?> dari <?= (int) $upcomingPages ?></span>
                 <?php if ($upcomingPage < $upcomingPages) : ?><a class="btn btn-outline btn-sm" href="?<?= \CampusHub\Core\View::escape(http_build_query(['upcoming_page' => $upcomingPage + 1, 'completed_page' => $completedPage])) ?>">Berikutnya</a><?php endif; ?>
             </nav>
         <?php endif; ?>
@@ -37,7 +37,7 @@ $renderSchedule = static function (array $items): void { ?>
         <?php if ($completedPages > 1) : ?>
             <nav class="ch-admin-pagination" aria-label="Halaman event selesai">
                 <?php if ($completedPage > 1) : ?><a class="btn btn-outline btn-sm" href="?<?= \CampusHub\Core\View::escape(http_build_query(['upcoming_page' => $upcomingPage, 'completed_page' => $completedPage - 1])) ?>">Sebelumnya</a><?php endif; ?>
-                <span>Halaman <?= $completedPage ?> dari <?= $completedPages ?></span>
+                <span>Halaman <?= (int) $completedPage ?> dari <?= (int) $completedPages ?></span>
                 <?php if ($completedPage < $completedPages) : ?><a class="btn btn-outline btn-sm" href="?<?= \CampusHub\Core\View::escape(http_build_query(['upcoming_page' => $upcomingPage, 'completed_page' => $completedPage + 1])) ?>">Berikutnya</a><?php endif; ?>
             </nav>
         <?php endif; ?>

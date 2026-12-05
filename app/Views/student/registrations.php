@@ -18,7 +18,7 @@ require dirname(__DIR__, 3) . '/app/Views/layouts/student/layout-start.php';
                 <td><?= \CampusHub\Core\View::escape($item['tanggal']) ?> · <?= \CampusHub\Core\View::escape(substr((string) $item['jam'], 0, 5)) ?><br><small><?= \CampusHub\Core\View::escape($item['lokasi']) ?></small></td>
                 <td><?= \CampusHub\Core\View::escape($item['tanggal_daftar']) ?></td>
                 <td><?= \CampusHub\Core\View::escape($item['status']) ?></td>
-                <td><?php if ($canCancel) : ?><form method="post" action="/student/registration/cancel" onsubmit="return confirm('Batalkan pendaftaran event ini?')">
+                <td><?php if ($canCancel) : ?><form method="post" action="/student/registration/cancel" data-confirm="Batalkan pendaftaran event ini?">
                     <?= \CampusHub\Core\View::csrfField() ?><input type="hidden" name="id_pendaftaran" value="<?= (int) $item['id_pendaftaran'] ?>">
                     <button class="btn btn-warning btn-sm" type="submit">Batalkan</button>
                 </form><?php else : ?><?= in_array($item['status'], [STATUS_PENDING, STATUS_APPROVED], true) ? 'Pembatalan ditutup' : '—' ?><?php endif; ?></td>

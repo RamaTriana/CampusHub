@@ -27,7 +27,7 @@ $paginationQuery = http_build_query(array_filter($filters, static fn (string $va
             <td><?= \CampusHub\Core\View::escape($item['keterangan'] ?? '') ?></td>
             <td><?= \CampusHub\Core\View::escape($item['nama_panitia']) ?></td>
             <td><?= \CampusHub\Core\View::escape($item['created_at']) ?></td>
-            <td><form method="post" action="/admin/documentation/hapus" onsubmit="return confirm('Hapus dokumentasi ini?')"><?= \CampusHub\Core\View::csrfField() ?><input type="hidden" name="id" value="<?= (int) $item['id_dokumentasi'] ?>"><button class="btn btn-warning btn-sm" type="submit">Hapus</button></form></td>
+            <td><form method="post" action="/admin/documentation/hapus" data-confirm="Hapus dokumentasi ini?"><?= \CampusHub\Core\View::csrfField() ?><input type="hidden" name="id" value="<?= (int) $item['id_dokumentasi'] ?>"><button class="btn btn-warning btn-sm" type="submit">Hapus</button></form></td>
         </tr><?php endforeach; endif; ?>
         </tbody>
     </table></div>

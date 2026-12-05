@@ -14,9 +14,9 @@ foreach ($summary as $eventSummary) {
     <div class="page-header"><div><h1>Kehadiran</h1><p><?= (int) $total ?> peserta dengan pendaftaran disetujui pada event Anda.</p></div></div>
     <?php if (is_array($flash ?? null)) : ?><div class="alert alert-<?= \CampusHub\Core\View::escape(strtolower((string) ($flash['type'] ?? 'info'))) ?>"><?= nl2br(\CampusHub\Core\View::escape((string) ($flash['message'] ?? ''))) ?></div><?php endif; ?>
     <div class="ch-committee-attendance-summary">
-        <article><span>Disetujui</span><strong><?= $summaryTotal['approved'] ?></strong></article>
-        <article><span>Hadir</span><strong><?= $summaryTotal['present'] ?></strong></article>
-        <article><span>Tidak hadir</span><strong><?= $summaryTotal['absent'] ?></strong></article>
+        <article><span>Disetujui</span><strong><?= (int) $summaryTotal['approved'] ?></strong></article>
+        <article><span>Hadir</span><strong><?= (int) $summaryTotal['present'] ?></strong></article>
+        <article><span>Tidak hadir</span><strong><?= (int) $summaryTotal['absent'] ?></strong></article>
     </div>
     <section class="ch-checkin-panel" aria-labelledby="checkin-heading">
         <h2 id="checkin-heading">Check-in mandiri</h2>

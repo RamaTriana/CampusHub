@@ -23,6 +23,23 @@ final class Router
         $this->add('POST', $path, $handler, $middleware);
     }
 
+    /**
+     * Registered routes as [method, path, middleware aliases] (used by tests).
+     *
+     * @return list<array{method: string, path: string, middleware: list<string>}>
+     */
+    public function routes(): array
+    {
+        return array_map(static fn (array $route): array => [
+            'method' => $route['method'],
+            'path' => $route['path'],
+            'middleware' => array_map(
+                static fn (string|array $definition): string => is_string($definition) ? $definition : $definition[0],
+                $route['middleware']
+            ),
+        ], $this->routes);
+    }
+
     public function registerMiddleware(string $alias, callable $factory): void
     {
         if (preg_match('/^[a-z][a-z0-9_-]*$/', $alias) !== 1) {
