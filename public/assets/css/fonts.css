@@ -1,0 +1,16 @@
+/* Self-hosted fonts (SIL Open Font License, see fonts/OFL-*.txt).
+   No external font requests: works offline and keeps the CSP tight. */
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("../fonts/plus-jakarta-sans.woff") format("woff");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("../fonts/bricolage-grotesque.woff") format("woff");
+  font-weight: 500 800;
+  font-style: normal;
+  font-display: swap;
+}

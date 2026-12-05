@@ -27,13 +27,13 @@ final class HomeController extends Controller
             $eventsAvailable = false;
         }
 
-        $signedIn = !empty($_SESSION['is_login']);
+        $signedIn = !empty($request->session('is_login'));
 
         return $this->view('home/index', [
             'events' => $events,
             'eventsAvailable' => $eventsAvailable,
             'signedIn' => $signedIn,
-            'dashboardUrl' => $signedIn ? GuestMiddleware::destinationForRole($_SESSION['role'] ?? null) : '/login',
+            'dashboardUrl' => $signedIn ? GuestMiddleware::destinationForRole($request->session('role')) : '/login',
         ]);
     }
 }

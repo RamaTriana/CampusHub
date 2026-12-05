@@ -21,7 +21,7 @@ $renderSchedule = static function (array $items): void { ?>
 <section class="ch-content ch-admin-page">
     <div class="page-header"><div><h1>Jadwal Saya</h1><p>Event dengan pendaftaran yang sudah disetujui panitia.</p></div></div>
     <section class="ch-committee-section" aria-labelledby="upcoming-schedule">
-        <div class="ch-section-heading"><div><span class="ch-eyebrow">AKAN DATANG</span><h2 id="upcoming-schedule">Jadwal mendatang</h2></div><span class="ch-section-aside"><?= (int) $upcomingTotal ?> event</span></div>
+        <div class="ch-section-heading"><div><span class="ch-eyebrow">Akan datang</span><h2 id="upcoming-schedule">Jadwal mendatang</h2></div><span class="ch-section-aside"><?= (int) $upcomingTotal ?> event</span></div>
         <?php $renderSchedule($upcoming); ?>
         <?php if ($upcomingPages > 1) : ?>
             <nav class="ch-admin-pagination" aria-label="Halaman jadwal mendatang">
@@ -32,7 +32,7 @@ $renderSchedule = static function (array $items): void { ?>
         <?php endif; ?>
     </section>
     <section class="ch-committee-section" aria-labelledby="completed-schedule">
-        <div class="ch-section-heading"><div><span class="ch-eyebrow">ARSIP</span><h2 id="completed-schedule">Event selesai</h2></div><span class="ch-section-aside"><?= (int) $completedTotal ?> event</span></div>
+        <div class="ch-section-heading"><div><span class="ch-eyebrow">Arsip</span><h2 id="completed-schedule">Event selesai</h2></div><span class="ch-section-aside"><?= (int) $completedTotal ?> event</span></div>
         <?php $renderSchedule($completed); ?>
         <?php if ($completedPages > 1) : ?>
             <nav class="ch-admin-pagination" aria-label="Halaman event selesai">

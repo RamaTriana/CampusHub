@@ -27,7 +27,7 @@ $paginationQuery = http_build_query(array_filter($filters, static fn (string $va
             <td><?= \CampusHub\Core\View::escape($item['judul']) ?></td>
             <td><?= \CampusHub\Core\View::escape($item['status_hadir']) ?><br><small><?= \CampusHub\Core\View::escape($item['waktu_checkin'] ?? '') ?></small></td>
             <td><?= \CampusHub\Core\View::escape($item['status']) ?></td>
-            <td><?= \CampusHub\Core\View::escape(number_format((float) $item['skkm_points'], 2, ',', '.')) ?></td>
+            <td><?= \CampusHub\Core\View::escape(number_format((float) ($item['skkm_points'] ?? 0), 2, ',', '.')) ?></td>
             <td><?= \CampusHub\Core\View::escape($item['tanggal_upload']) ?></td>
             <td><?php if ($item['status'] === 'Terbit' && $safePdf) : ?><a href="/certificates/download?id=<?= (int) $item['id_sertifikat'] ?>">Lihat PDF</a><?php else : ?><?= \CampusHub\Core\View::escape($filename) ?><?php endif; ?></td>
         </tr><?php endforeach; endif; ?>

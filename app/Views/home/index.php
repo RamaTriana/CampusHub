@@ -17,9 +17,7 @@ $days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
     <meta name="description" content="Daftar event organisasi kampus Politeknik Negeri Bali, absen dengan kode, dan unduh sertifikat yang bisa diverifikasi.">
     <meta name="theme-color" content="#13203a">
     <link rel="icon" type="image/png" href="/public/assets/images/logo.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="/public/assets/css/fonts.css">
     <link rel="stylesheet" href="/public/assets/css/landing.css">
     <link rel="modulepreload" href="/public/assets/vendor/three/three.module.min.js">
     <script type="module" src="/public/assets/js/landing/campus-scene.js"></script>

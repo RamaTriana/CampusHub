@@ -339,9 +339,12 @@ $router = $makeRouter();
 $router->get('/page', $handler, ['csrf']);
 $assert($router->dispatch(new Request('GET', '/page'))->status() === 200, 'CSRF middleware allows safe GET');
 
-$renderedView = \CampusHub\Core\View::render('home/index', ['title' => '<CampusHub>']);
+$renderedView = \CampusHub\Core\View::render('home/index', ['events' => [[
+    'id_event' => 7, 'judul' => '<CampusHub>', 'tanggal' => '2030-01-02', 'jam' => '09:00:00', 'lokasi' => 'Aula',
+    'kuota' => 10, 'nama_organisasi' => 'BEM', 'nama_kategori' => 'Seminar',
+]]]);
 $assert(
-    str_contains($renderedView, '&lt;CampusHub&gt;'),
+    str_contains($renderedView, '&lt;CampusHub&gt;') && !str_contains($renderedView, '<CampusHub>'),
     'view renders and escapes dynamic HTML'
 );
 $categoryXssView = \CampusHub\Core\View::render('admin/categories/index', [
@@ -1545,7 +1548,7 @@ $assert(
 $projectRoot = dirname(__DIR__);
 $assert(
     is_file($projectRoot . '/public/assets/css/style.css')
-        && is_file($projectRoot . '/public/assets/js/login.js')
+        && is_file($projectRoot . '/public/assets/js/auth.js')
         && is_file($projectRoot . '/public/assets/images/logo.png')
         && is_file($projectRoot . '/public/index.php')
         && !is_file($projectRoot . '/admin/dashboard.php')
@@ -1635,8 +1638,8 @@ $authPage = $authRouter->dispatch(new Request('GET', '/login'));
 $assert(
     $authPage->status() === 200
         && str_contains($authPage->body(), 'name="_csrf_token"')
-        && str_contains($authPage->body(), '/public/assets/css/login.css'),
-    'MVC login page renders CSRF field and existing stylesheet'
+        && str_contains($authPage->body(), '/public/assets/css/auth.css'),
+    'MVC login page renders CSRF field and the auth stylesheet'
 );
 $legacyLoginPage = $authRouter->dispatch(new Request('GET', '/login.php'));
 $assert($legacyLoginPage->status() === 200, 'legacy login URL remains routed without a PHP adapter');
@@ -1924,7 +1927,35 @@ $assert(
     'bulk certificate generation rejects invalid SKKM points before the database'
 );
 
-$expectedTests = 199;
+// --- M3: public landing page -------------------------------------------------
+$landingGuest = $checkinRouter->dispatch(new Request('GET', '/'));
+$landingBody = $landingGuest->body();
+$assert(
+    $landingGuest->status() === 200
+        && str_contains($landingBody, 'id="campus-canvas"')
+        && str_contains($landingBody, '/public/assets/js/landing/campus-scene.js')
+        && str_contains($landingBody, 'action="/verify"')
+        && str_contains($landingBody, 'href="/register"')
+        && is_file(dirname(__DIR__) . '/public/assets/vendor/three/three.module.min.js'),
+    'landing page is public, ships the local Three.js scene, verify form and sign-up link'
+);
+$landingStudent = $checkinRouter->dispatch(new Request('GET', '/', [], [], ['is_login' => true, 'user_id' => 5, 'role' => ROLE_STUDENT]));
+$assert(
+    $landingStudent->status() === 200
+        && str_contains($landingStudent->body(), 'href="/student/dashboard"'),
+    'signed-in visitors see a link back to their own dashboard on the landing page'
+);
+$loginPage = $checkinRouter->dispatch(new Request('GET', '/login'));
+$registerPage = $checkinRouter->dispatch(new Request('GET', '/register'));
+$assert(
+    str_contains($loginPage->body(), 'autocomplete="current-password"')
+        && !str_contains($loginPage->body(), 'href="#"')
+        && str_contains($registerPage->body(), 'minlength="8"')
+        && str_contains($registerPage->body(), 'enctype="multipart/form-data"'),
+    'auth pages use correct autocomplete, no dead links, and client hints that match server rules'
+);
+
+$expectedTests = 202;
 echo sprintf("\n%d/%d tests passed.\n", $passed, $expectedTests);
 $exitCode = $failed === 0 && $passed === $expectedTests ? 0 : 1;
 ob_end_flush();

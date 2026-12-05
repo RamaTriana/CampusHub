@@ -20,7 +20,7 @@ $activeAdminSection = 'dashboard';
         <div class="ch-content">
             <section class="ch-welcome">
                 <div>
-                    <span class="ch-eyebrow">DASHBOARD</span>
+                    <span class="ch-eyebrow">Dashboard</span>
                     <h1>Selamat datang, <?= \CampusHub\Core\View::escape($adminName) ?>.</h1>
                     <p>Kelola informasi inti kegiatan dan organisasi kampus dari satu tempat.</p>
                 </div>
@@ -32,7 +32,7 @@ $activeAdminSection = 'dashboard';
             <section class="ch-section" aria-labelledby="admin-overview-title">
                 <div class="ch-section-heading">
                     <div>
-                        <span class="ch-eyebrow">RINGKASAN</span>
+                        <span class="ch-eyebrow">Ringkasan</span>
                         <h2 id="admin-overview-title">Gambaran administrasi</h2>
                     </div>
                 </div>
@@ -82,7 +82,7 @@ $activeAdminSection = 'dashboard';
                     <section class="ch-admin-panel" aria-labelledby="admin-recent-events">
                         <div class="ch-admin-panel-heading">
                             <div>
-                                <span class="ch-eyebrow">AKTIVITAS</span>
+                                <span class="ch-eyebrow">Aktivitas</span>
                                 <h3 id="admin-recent-events">Event terbaru</h3>
                             </div>
                             <a href="/admin/event/">Semua event <span aria-hidden="true">→</span></a>
@@ -107,7 +107,7 @@ $activeAdminSection = 'dashboard';
                     <section class="ch-admin-panel" aria-labelledby="admin-upcoming-events">
                         <div class="ch-admin-panel-heading">
                             <div>
-                                <span class="ch-eyebrow">JADWAL</span>
+                                <span class="ch-eyebrow">Jadwal</span>
                                 <h3 id="admin-upcoming-events">Event mendatang</h3>
                             </div>
                         </div>
@@ -135,7 +135,7 @@ $activeAdminSection = 'dashboard';
             <section class="ch-section" aria-labelledby="admin-tools-title">
                 <div class="ch-section-heading">
                     <div>
-                        <span class="ch-eyebrow">AKSES CEPAT</span>
+                        <span class="ch-eyebrow">Akses cepat</span>
                         <h2 id="admin-tools-title">Kelola data kampus</h2>
                     </div>
                     <a class="ch-admin-export" href="/admin/reports/export">

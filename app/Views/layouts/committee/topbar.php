@@ -16,7 +16,7 @@ $photoUrl = in_array($photoFile, ['default.png', 'default-avatar.png'], true)
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
     </button>
     <div>
-        <span class="ch-eyebrow">CAMPUSHUB / PANITIA</span>
+        <span class="ch-eyebrow">Campushub / panitia</span>
         <p>Portal kepanitiaan</p>
     </div>
     <div class="ch-topbar-user">

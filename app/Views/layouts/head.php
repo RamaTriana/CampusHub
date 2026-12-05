@@ -41,20 +41,9 @@
         rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
-    <!-- Google Font -->
+    <!-- Fonts (self-hosted) -->
 
-    <link
-        rel="preconnect"
-        href="https://fonts.googleapis.com">
-
-    <link
-        rel="preconnect"
-        href="https://fonts.gstatic.com"
-        crossorigin>
-
-    <link
-        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
-        rel="stylesheet">
+    <link rel="stylesheet" href="/public/assets/css/fonts.css">
 
     <!-- UI Kit -->
 
@@ -74,9 +63,13 @@
             }
         } else {
             echo '<link rel="stylesheet" href="/public/assets/css/' . $pageCSS . '">';
-}
+        }
+    }
 
-
+    // One theme for every role portal, loaded last so it wins.
+    $cssList = is_array($pageCSS ?? null) ? $pageCSS : [(string) ($pageCSS ?? '')];
+    if (in_array('dashboard-portals.css', $cssList, true)) {
+        echo '<link rel="stylesheet" href="/public/assets/css/theme.css">';
     }
 
     ?>

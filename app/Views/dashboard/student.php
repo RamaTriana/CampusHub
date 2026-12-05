@@ -11,7 +11,7 @@ $registrations = is_array($registrations ?? null) ? $registrations : [];
 <section class="ch-content ch-admin-page">
     <section class="ch-welcome" aria-labelledby="student-welcome-title">
         <div class="ch-welcome-copy">
-            <span class="ch-eyebrow">PORTAL MAHASISWA</span>
+            <span class="ch-eyebrow">Portal mahasiswa</span>
             <h1 id="student-welcome-title">Halo, <?= \CampusHub\Core\View::escape($studentName) ?>.</h1>
             <p>Temukan kegiatan kampus, pantau pendaftaran, dan siapkan jadwal event yang Anda ikuti.</p>
             <a class="btn btn-primary" href="/student/events">Jelajahi event</a>
@@ -32,7 +32,7 @@ $registrations = is_array($registrations ?? null) ? $registrations : [];
 
     <section class="ch-committee-section" aria-labelledby="open-events-title">
         <div class="ch-section-heading">
-            <div><span class="ch-eyebrow">TERBUKA UNTUK MAHASISWA</span><h2 id="open-events-title">Event mendatang</h2></div>
+            <div><span class="ch-eyebrow">Terbuka untuk mahasiswa</span><h2 id="open-events-title">Event mendatang</h2></div>
             <a class="btn btn-outline btn-sm" href="/student/events">Lihat semua</a>
         </div>
         <?php if ($events === []) : ?>
@@ -58,7 +58,7 @@ $registrations = is_array($registrations ?? null) ? $registrations : [];
 
     <section class="ch-committee-section" aria-labelledby="my-registrations-title">
         <div class="ch-section-heading">
-            <div><span class="ch-eyebrow">AKTIVITAS SAYA</span><h2 id="my-registrations-title">Pendaftaran terbaru</h2></div>
+            <div><span class="ch-eyebrow">Aktivitas saya</span><h2 id="my-registrations-title">Pendaftaran terbaru</h2></div>
             <a class="btn btn-outline btn-sm" href="/student/registrations">Semua pendaftaran</a>
         </div>
         <div class="table-container"><table class="table">

@@ -17,7 +17,7 @@ $documentation = is_array($documentation ?? null) ? $documentation : [];
         <div class="ch-committee-content">
             <section class="ch-committee-welcome">
                 <div class="ch-committee-welcome-copy">
-                    <span class="ch-eyebrow">RUANG KERJA PANITIA</span>
+                    <span class="ch-eyebrow">Ruang kerja panitia</span>
                     <h1>Selamat datang, <?= \CampusHub\Core\View::escape($committeeName) ?>.</h1>
                     <p>Kelola penugasan dan pantau aktivitas peserta dari event yang menjadi tanggung jawab Anda.</p>
                 </div>
@@ -29,7 +29,7 @@ $documentation = is_array($documentation ?? null) ? $documentation : [];
             <section class="ch-committee-section" aria-labelledby="committee-overview-title">
                 <div class="ch-section-heading">
                     <div>
-                        <span class="ch-eyebrow">RINGKASAN</span>
+                        <span class="ch-eyebrow">Ringkasan</span>
                         <h2 id="committee-overview-title">Aktivitas kepanitiaan</h2>
                     </div>
                     <span class="ch-section-tag">Penugasan Anda</span>
@@ -72,7 +72,7 @@ $documentation = is_array($documentation ?? null) ? $documentation : [];
             <section class="ch-committee-section" aria-label="Akses cepat">
                 <div class="ch-section-heading">
                     <div>
-                        <span class="ch-eyebrow">AKSES CEPAT</span>
+                        <span class="ch-eyebrow">Akses cepat</span>
                         <h2>Operasional event</h2>
                     </div>
                 </div>
@@ -87,7 +87,7 @@ $documentation = is_array($documentation ?? null) ? $documentation : [];
             <section class="ch-committee-section" aria-labelledby="committee-operations-title">
                 <div class="ch-section-heading">
                     <div>
-                        <span class="ch-eyebrow">OPERASIONAL</span>
+                        <span class="ch-eyebrow">Operasional</span>
                         <h2 id="committee-operations-title">Event mendatang</h2>
                     </div>
                     <span class="ch-section-tag">Ruang panitia</span>
@@ -149,7 +149,7 @@ $documentation = is_array($documentation ?? null) ? $documentation : [];
                     <article class="ch-committee-panel">
                         <div class="ch-committee-panel-heading">
                             <div>
-                                <span class="ch-eyebrow">ARSIP KEGIATAN</span>
+                                <span class="ch-eyebrow">Arsip kegiatan</span>
                                 <h2>Dokumentasi terbaru</h2>
                             </div>
                             <a class="btn btn-outline btn-sm" href="/committee/documentation">Kelola</a>
@@ -183,7 +183,7 @@ $documentation = is_array($documentation ?? null) ? $documentation : [];
                     <article class="ch-committee-panel">
                         <div class="ch-committee-panel-heading">
                             <div>
-                                <span class="ch-eyebrow">KEHADIRAN</span>
+                                <span class="ch-eyebrow">Kehadiran</span>
                                 <h2>Progres check-in</h2>
                             </div>
                             <span class="ch-committee-panel-icon ch-committee-panel-icon--mint" aria-hidden="true">
