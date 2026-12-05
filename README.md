@@ -33,8 +33,30 @@ Browser ─▶ .htaccess ─▶ public/index.php ─▶ app/bootstrap.php ─▶
                                      View (escaped output) ─▶ Response
 ```
 
-- **Routing**: `routes/web.php` maps 76 routes (GET/POST) to controller methods, each with its middleware list.
-- **Security**: CSRF tokens on every POST, role-based access per route, session ID regeneration on login, `password_hash`, prepared statements, escaped output, `.htaccess` blocking internal folders, and script execution blocked in every upload folder.
+- **Routing**: `routes/web.php` maps 80 routes (GET/POST) to controller methods, each with its middleware list.
+- **Security**: CSRF tokens on every POST, role-based access per route, prepared statements only, escaped output, a strict Content-Security-Policy (no inline scripts), `nosniff`/`DENY` framing headers, session ID rotation on login and a 2-hour idle timeout, login throttling (5 failures per account and IP in 15 minutes) with a constant-time check against username guessing, `.htaccess` blocking internal folders, and script execution blocked in every upload folder.
+- **Front end**: no build step. The landing page is a Three.js r170 scene (vendored in `public/assets/vendor/three`, MIT) loaded as a native ES module; fonts (Plus Jakarta Sans, Bricolage Grotesque, OFL) are self-hosted. Nothing is fetched from Google or a JS CDN, so it runs offline on Laragon.
+
+### Folder structure
+
+```
+app/
+  Controllers/   one class per area (Admin*, Committee, Student, Auth, Home, Verification…)
+  Core/          Router, Request/Response, Session, CSRF, View, SecurityHeaders, LoginThrottle
+  Http/Middleware/  auth · role · guest · csrf
+  Models/        database access (prepared statements) + PDF writer
+  Validation/
+  Views/
+    layouts/     shared head, scripts and the admin / committee / student shells
+    home/ auth/ admin/ committee/ student/ dashboard/ verify/
+config/          env loader, config constants, database connection
+public/          front controller (index.php) and every asset: css/ js/ fonts/ images/ vendor/
+assets/uploads/  user uploads (git-ignored, script execution blocked)
+routes/web.php   all routes and their middleware
+scripts/         seeder
+tests/           run.php (functional + integration), security.php, e2e/smoke.sh
+docs/sql/        reference queries and migrations
+```
 - **Configuration**: credentials come from environment variables or a local `.env` file (never committed).
 - **Database**: 8 tables, schema in [`database.sql`](database.sql).
 
@@ -60,17 +82,20 @@ Open http://localhost:8080 and log in as `admin`, or as a demo user (`demo.panit
 ## Tests
 
 ```bash
+php tests/security.php                         # 26 security checks, no database needed
 php tests/run.php                              # local, needs the database from .env
 docker compose exec app php tests/run.php      # inside Docker
 ```
 
-199 checks covering routing, middleware, CSRF, validation, escaping, uploads, configuration, the seeder, check-in, certificate PDFs and role dashboards. The dashboard checks are integration tests and need MySQL; without it the runner says so and reports them as failed.
+`tests/security.php` proves from the code and the live route table that: `mysqli::query()` only ever gets constant SQL and no SQL string interpolates variables; models never read request input directly; every POST route has CSRF protection and rejects a wrong token; every private page redirects guests to the login and refuses other roles; every `<?=` in a view is escaped or a known-safe value; there are no inline scripts or event handlers (so the CSP can forbid them); security headers, session flags, login throttling, path traversal, upload folders, `.htaccess` and secrets handling are in place.
+
+`tests/run.php` has 202 checks covering routing, middleware, CSRF, validation, escaping, uploads, configuration, the seeder, check-in, certificate PDFs and role dashboards. The dashboard checks are integration tests and need MySQL; without it the runner says so and reports them as failed.
 
 Every push and pull request runs [GitHub Actions](.github/workflows/ci.yml):
 
 1. PHP syntax check, schema load into MySQL 8, seeder run twice (must not duplicate data).
 2. The full test suite against MySQL.
-3. Docker build, then an end-to-end login as the seeded admin through the real CSRF-protected form, the [smoke test](tests/e2e/smoke.sh) (check-in, certificate issue, public verification, PDF download as the student), and a check that internal paths (`database.sql`, `config/`, `scripts/`, `.env`) are not reachable.
+3. Docker build, then an end-to-end login as the seeded admin through the real CSRF-protected form, the [smoke test](tests/e2e/smoke.sh) (landing page and its local assets, CSP and framing headers, SQL-injection probes, login throttling, check-in, certificate issue, public verification, PDF download as the student), and a check that internal paths (`database.sql`, `config/`, `scripts/`, `.env`) are not reachable.
 
 ## Project status and honest limitations
 
@@ -78,7 +103,9 @@ Every push and pull request runs [GitHub Actions](.github/workflows/ci.yml):
 - Certificates uploaded manually before verification existed have no verification code.
 - Generated certificates use a fixed CampusHub layout; per-event templates are not supported yet.
 - Older commits still contain a database password and some uploaded files from before the security clean-up. That password must not be used anywhere (rotate it).
-- The UI is functional but not yet redesigned; a full redesign is planned after the features above.
+- The 3D campus is a stylised, procedural illustration (Saraswati statue, library, main building, candi bentar gate), not an accurate model of the real buildings.
+- The landing page needs WebGL; without it (or if the script fails) a static SVG illustration is shown instead.
+- Font Awesome is still loaded from cdnjs on a few admin pages; replacing those icons with inline SVG would remove the last external request.
 
 ## Roadmap
 
@@ -86,7 +113,7 @@ Every push and pull request runs [GitHub Actions](.github/workflows/ci.yml):
 | --- | --- | --- |
 | M1: Engineering foundations | Secrets in `.env`, uploads out of git, Docker, CI, seeder, tests, README, request-lifecycle doc | Almost done (#8 left) |
 | M2: Complete the vision | Self check-in, generated and verifiable certificates | Done |
-| M3: Redesign | New design system for all roles; 3D landing page (Three.js) with a performance budget | Planned |
+| M3: Redesign | One identity for landing, login and all roles; 3D landing page (Three.js) rendered on demand; security hardening | Done |
 
 ## License
 

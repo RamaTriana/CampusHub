@@ -41,6 +41,35 @@ AYU="$WORK/ayu.jar"
 UPCOMING_EVENT=2   # "[Demo] Workshop Git dan GitHub" (Publish)
 FINISHED_EVENT=1   # "[Demo] Seminar Karier Software Engineer" (3 students present)
 
+# --- M3: landing, assets, headers, brute force -----------------------------
+curl -s -D "$WORK/landing.h" -o "$WORK/landing.html" "$BASE/"
+grep -q 'id="campus-canvas"' "$WORK/landing.html" && pass "landing page renders the 3D canvas" || fail "landing page"
+grep -q "Workshop Git dan GitHub" "$WORK/landing.html" && pass "landing lists published demo events" || fail "landing events"
+grep -qi "^content-security-policy: default-src 'self'" "$WORK/landing.h" && pass "CSP header is sent" || fail "missing CSP"
+grep -qi "^x-frame-options: DENY" "$WORK/landing.h" && pass "framing is denied" || fail "missing X-Frame-Options"
+for asset in /public/assets/vendor/three/three.module.min.js /public/assets/js/landing/campus-scene.js /public/assets/fonts/plus-jakarta-sans.woff; do
+    [ "$(curl -s -o /dev/null -w '%{http_code}' "$BASE$asset")" = "200" ] || fail "asset $asset not served"
+done
+pass "Three.js, scene and fonts are served locally"
+size="$(curl -s -o /dev/null -w '%{size_download}' -H 'Accept-Encoding: gzip' --compressed "$BASE/")"
+[ "$size" -lt 60000 ] && pass "landing HTML is small ($size bytes)" || fail "landing HTML too large ($size bytes)"
+
+# SQL injection probes on public inputs must not error or leak.
+for probe in "' OR '1'='1" "1; DROP TABLE users;--" "\" OR 1=1 --"; do
+    status="$(curl -s -o "$WORK/sqli.html" -w '%{http_code}' -G --data-urlencode "kode=$probe" "$BASE/verify")"
+    { [ "$status" = "404" ] || [ "$status" = "422" ] || [ "$status" = "200" ]; } || fail "verify returned $status for SQL probe"
+    grep -qi "mysqli\|SQL syntax\|Fatal error" "$WORK/sqli.html" && fail "SQL error leaked for probe"
+done
+pass "SQL injection probes on /verify are handled without errors"
+
+BRUTE="$WORK/brute.jar"
+: > "$BRUTE"
+for i in 1 2 3 4 5 6; do
+    post "$BRUTE" /login /login "username=demo.eka" "password=wrong-password-$i" > /dev/null
+done
+get "$BRUTE" /login "$WORK/throttled.html"
+grep -q "Terlalu banyak percobaan login" "$WORK/throttled.html" && pass "login is throttled after 5 failures" || fail "no login throttling"
+
 # --- Logins ---------------------------------------------------------------
 [[ "$(login "$PANITIA" demo.panitia)" == */committee/dashboard ]] && pass "panitia logs in" || fail "panitia login"
 [[ "$(login "$AYU" demo.ayu)" == */student/dashboard ]] && pass "student logs in" || fail "student login"

@@ -364,10 +364,8 @@ function start() {
         stops[0].look.set(width < 700 ? -3 : -15, 3, 4);
         stops[0].pos.set(width < 700 ? 0 : -6, 14, 66);
         camera.updateProjectionMatrix();
-        needsFrame = true;
     }
 
-    let needsFrame = true;
     let visible = true;
     let running = false;
     const clock = new THREE.Clock();
@@ -388,10 +386,10 @@ function start() {
             halo.rotation.z = clock.getElapsedTime() * 0.15;
         }
         renderer.render(scene, camera);
-        needsFrame = false;
 
-        // Keep animating only while something moves (or the halo turns).
-        if (moving || !reduceMotion) {
+        // Render on demand: keep going only while the camera is still easing.
+        // When the page is idle the GPU is idle too (battery-friendly).
+        if (moving) {
             request();
         }
     }
@@ -413,20 +411,20 @@ function start() {
     }, { passive: true });
     document.addEventListener('visibilitychange', request);
 
-    // Stop rendering once the solid event list covers the scene.
-    if (eventsSection && 'IntersectionObserver' in window) {
-        new IntersectionObserver(([entry]) => {
-            visible = !(entry.isIntersecting && entry.boundingClientRect.top <= 0);
+    // Stop rendering once the solid event list covers the scene
+    // (its top edge has passed under the fixed navigation bar).
+    const nav = document.querySelector('.lp-nav');
+    const updateVisibility = () => {
+        if (!eventsSection) return;
+        // The section keeps a small scroll margin under the nav, so allow a band.
+        const covered = eventsSection.getBoundingClientRect().top <= (nav ? nav.offsetHeight : 0) + 48;
+        if (visible === covered) {
+            visible = !covered;
             request();
-        }, { threshold: [0, 1] }).observe(eventsSection);
-        window.addEventListener('scroll', () => {
-            const covered = eventsSection.getBoundingClientRect().top <= 0;
-            if (visible === covered) {
-                visible = !covered;
-                request();
-            }
-        }, { passive: true });
-    }
+        }
+    };
+    window.addEventListener('scroll', updateVisibility, { passive: true });
+    updateVisibility();
 
     resize();
     target();
