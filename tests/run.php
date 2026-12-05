@@ -97,6 +97,47 @@ $assert(
     'verification codes are formatted XXXX-XXXX-XXXX and parsed leniently'
 );
 
+// --- Generated certificate PDF (issue #10) ---
+$samplePdf = \CampusHub\Models\CertificatePdf::render([
+    'nama' => 'Budi (Ketua) \\ Santoso',
+    'judul' => str_repeat('Workshop Panjang Sekali ', 12),
+    'organisasi' => 'Himpunan Mahasiswa',
+    'tanggal' => '2026-12-05',
+    'skkm' => '2,00',
+    'kode' => 'K7M2-QX9P-ZT4H',
+    'verify_url' => 'http://campushub.test/verify?kode=K7M2-QX9P-ZT4H',
+]);
+preg_match('/startxref\n(\d+)\n%%EOF\n\z/', $samplePdf, $startXref);
+preg_match_all('/^(\d{10}) 00000 n $/m', $samplePdf, $xrefOffsets);
+$offsetsPointAtObjects = $xrefOffsets[1] !== [];
+foreach ($xrefOffsets[1] as $index => $offset) {
+    $offsetsPointAtObjects = $offsetsPointAtObjects && str_starts_with(substr($samplePdf, (int) $offset), ($index + 1) . ' 0 obj');
+}
+$assert(
+    str_starts_with($samplePdf, '%PDF-1.4')
+        && isset($startXref[1]) && str_starts_with(substr($samplePdf, (int) $startXref[1]), 'xref')
+        && $offsetsPointAtObjects,
+    'certificate PDF has a valid header, cross-reference table and trailer'
+);
+$assert(
+    str_contains($samplePdf, '(Budi \\(Ketua\\) \\\\ Santoso)')
+        && str_contains($samplePdf, 'K7M2-QX9P-ZT4H')
+        && str_contains($samplePdf, '5 Desember 2026'),
+    'certificate PDF escapes special characters and prints the code and Indonesian date'
+);
+$wrappedTitle = \CampusHub\Models\CertificatePdf::wrap(str_repeat('Workshop Panjang Sekali ', 12), true, 18, 680);
+$assert(
+    count($wrappedTitle) > 1
+        && array_filter($wrappedTitle, static fn (string $line): bool => \CampusHub\Models\CertificatePdf::width($line, true, 18) > 680) === []
+        && \CampusHub\Models\CertificatePdf::fit(str_repeat('Nama Sangat Panjang ', 8), true, 30, 700)['size'] < 30,
+    'certificate text wraps long titles and shrinks long names to fit the page'
+);
+$assert(
+    \CampusHub\Models\CertificatePdf::date('2026-12-05') === '5 Desember 2026'
+        && \CampusHub\Models\CertificatePdf::date('bukan-tanggal') === 'bukan-tanggal',
+    'certificate dates are written in Indonesian and invalid dates are left as is'
+);
+
 // --- Seeder helpers (issue #6) ---
 require_once __DIR__ . '/../scripts/seed-lib.php';
 $seedArgs = campushub_seed_parse_args(['seed.php', '--demo', '--bogus']);
@@ -1866,7 +1907,37 @@ $assert(
     'committee cannot open a check-in session without choosing an event'
 );
 
-$expectedTests = 192;
+// --- Certificate verification and generation routes (issue #10); no database needed ---
+$verifyForm = $checkinRouter->dispatch(new Request('GET', '/verify', [], [], []));
+$assert(
+    $verifyForm->status() === 200
+        && str_contains($verifyForm->body(), 'name="kode"')
+        && ($verifyForm->headers()['X-Robots-Tag'] ?? '') === 'noindex'
+        && ($verifyForm->headers()['Cache-Control'] ?? '') === 'no-store',
+    'public verification page needs no login and is not cached or indexed'
+);
+$verifyMalformed = $checkinRouter->dispatch(new Request('GET', '/verify', ['kode' => '<script>abc'], [], []));
+$assert(
+    $verifyMalformed->status() === 200
+        && str_contains($verifyMalformed->body(), 'Format kode tidak valid')
+        && !str_contains($verifyMalformed->body(), '<script>abc'),
+    'verification rejects malformed codes before the database and escapes the input'
+);
+$generateInvalid = $checkinRouter->dispatch(new Request(
+    'POST',
+    '/committee/certificates/generate',
+    [],
+    ['_csrf_token' => $checkinCsrf, 'id_event' => '1', 'skkm_points' => '-5'],
+    $checkinCommitteeSession
+));
+$generateInvalidFlash = \CampusHub\Core\Flash::pull();
+$assert(
+    $generateInvalid->status() === 302
+        && ($generateInvalidFlash['type'] ?? null) === 'Danger',
+    'bulk certificate generation rejects invalid SKKM points before the database'
+);
+
+$expectedTests = 199;
 echo sprintf("\n%d/%d tests passed.\n", $passed, $expectedTests);
 $exitCode = $failed === 0 && $passed === $expectedTests ? 0 : 1;
 ob_end_flush();

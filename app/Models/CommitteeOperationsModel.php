@@ -443,7 +443,7 @@ final class CommitteeOperationsModel
                     p.id_pendaftaran,
                     COALESCE(k.status_hadir, \'Belum diperiksa\') AS status_hadir,
                     s.id_sertifikat, s.status AS status_sertifikat,
-                    s.file_sertifikat, s.tanggal_upload, s.skkm_points
+                    s.file_sertifikat, s.tanggal_upload, s.skkm_points, s.kode_verifikasi
              FROM pendaftaran p
              INNER JOIN event e ON e.id_event = p.id_event
              INNER JOIN users u ON u.id_user = p.id_user

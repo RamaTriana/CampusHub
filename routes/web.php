@@ -12,6 +12,7 @@ use CampusHub\Controllers\AdminOrganizationController;
 use CampusHub\Controllers\AdminOperationsController;
 use CampusHub\Controllers\CommitteeController;
 use CampusHub\Controllers\StudentController;
+use CampusHub\Controllers\VerificationController;
 use CampusHub\Core\Router;
 
 return static function (Router $router): void {
@@ -85,6 +86,7 @@ return static function (Router $router): void {
     $router->post('/committee/documentation/delete', [CommitteeController::class, 'deleteDocumentation'], $committeeWriteMiddleware);
     $router->get('/committee/certificates', [CommitteeController::class, 'certificates'], $committeeMiddleware);
     $router->post('/committee/certificates/issue', [CommitteeController::class, 'issueCertificate'], $committeeWriteMiddleware);
+    $router->post('/committee/certificates/generate', [CommitteeController::class, 'generateCertificates'], $committeeWriteMiddleware);
     $router->get('/committee/profile', [CommitteeController::class, 'profile'], $committeeMiddleware);
     $router->post('/committee/profile', [CommitteeController::class, 'updateProfile'], $committeeWriteMiddleware);
     $router->get('/student/dashboard', $studentDashboard, ['auth', ['role', ROLE_STUDENT]]);
@@ -120,6 +122,9 @@ return static function (Router $router): void {
         'auth',
         ['role', ROLE_ADMIN, ROLE_COMMITTEE, ROLE_STUDENT],
     ]);
+
+    // Public: anyone holding a certificate code can check it (issue #10).
+    $router->get('/verify', [VerificationController::class, 'show']);
 
     $router->get('/', [AuthController::class, 'showLogin'], ['guest']);
 };

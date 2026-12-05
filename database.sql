@@ -136,6 +136,10 @@ CREATE TABLE sertifikat (
 
     skkm_points DECIMAL(8,2) NOT NULL DEFAULT 0,
 
+    -- Public verification code (issue #10), e.g. K7M2-QX9P-ZT4H.
+    -- NULL for certificates uploaded manually before this feature.
+    kode_verifikasi CHAR(14) DEFAULT NULL UNIQUE,
+
     tanggal_upload TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT fk_sertifikat_kehadiran

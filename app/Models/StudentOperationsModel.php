@@ -310,7 +310,7 @@ final class StudentOperationsModel
             'SELECT p.id_event, p.status AS registration_status,
                     e.judul, e.tanggal, e.jam, e.lokasi,
                     h.status_hadir, s.id_sertifikat, s.status AS certificate_status,
-                    s.file_sertifikat, s.tanggal_upload, s.skkm_points
+                    s.file_sertifikat, s.tanggal_upload, s.skkm_points, s.kode_verifikasi
              FROM pendaftaran p
              INNER JOIN event e ON e.id_event = p.id_event
              LEFT JOIN kehadiran h ON h.id_pendaftaran = p.id_pendaftaran

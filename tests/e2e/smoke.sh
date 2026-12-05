@@ -39,6 +39,7 @@ login() {
 PANITIA="$WORK/panitia.jar"
 AYU="$WORK/ayu.jar"
 UPCOMING_EVENT=2   # "[Demo] Workshop Git dan GitHub" (Publish)
+FINISHED_EVENT=1   # "[Demo] Seminar Karier Software Engineer" (3 students present)
 
 # --- Logins ---------------------------------------------------------------
 [[ "$(login "$PANITIA" demo.panitia)" == */committee/dashboard ]] && pass "panitia logs in" || fail "panitia login"
@@ -69,5 +70,29 @@ post "$PANITIA" /committee/checkin/close /committee/attendance "id_event=$UPCOMI
 post "$AYU" /student/checkin /student/checkin "kode=$CODE" > /dev/null
 get "$AYU" /student/checkin "$WORK/checkin.html"
 grep -q "Kode tidak valid" "$WORK/checkin.html" && pass "closed session no longer accepts its code" || fail "closed code still works"
+
+# --- #10 Generated, verifiable certificates ----------------------------------
+post "$PANITIA" /committee/certificates/generate /committee/certificates "id_event=$FINISHED_EVENT" "skkm_points=2" > /dev/null
+get "$PANITIA" "/committee/certificates?event=$FINISHED_EVENT" "$WORK/certs.html"
+grep -q "3 sertifikat diterbitkan" "$WORK/certs.html" && pass "committee issues certificates to all 3 present students" || fail "bulk issue"
+VCODE="$(grep -o 'data-verify-code="[A-Z0-9-]*"' "$WORK/certs.html" | head -1 | sed 's/.*="//; s/"$//')"
+[[ "$VCODE" =~ ^[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$ ]] && pass "certificate has a verification code ($VCODE)" || fail "no verification code"
+
+curl -s -o "$WORK/verify.html" "$BASE/verify?kode=${VCODE,,}"
+grep -q 'data-verify-status="Terbit"' "$WORK/verify.html" && pass "public /verify confirms the certificate without login" || fail "verify page"
+! grep -q "@demo.campushub.test" "$WORK/verify.html" && pass "verify page does not expose e-mail addresses" || fail "verify leaks e-mail"
+code="$(curl -s -o /dev/null -w '%{http_code}' "$BASE/verify?kode=AAAA-AAAA-AAAA")"
+[ "$code" = "404" ] && pass "unknown code returns 404" || fail "unknown code returned $code"
+
+post "$PANITIA" /committee/certificates/generate /committee/certificates "id_event=$FINISHED_EVENT" "skkm_points=2" > /dev/null
+get "$PANITIA" "/committee/certificates?event=$FINISHED_EVENT" "$WORK/certs.html"
+grep -q "Tidak ada peserta hadir yang belum memiliki sertifikat" "$WORK/certs.html" && pass "issuing twice creates no duplicates" || fail "duplicate certificates"
+
+get "$AYU" /student/certificates "$WORK/mine.html"
+CERT_ID="$(grep -o '/certificates/download?id=[0-9]*' "$WORK/mine.html" | head -1 | sed 's/.*id=//')"
+[ -n "$CERT_ID" ] && pass "student sees a download link" || fail "no download link for student"
+curl -s -b "$AYU" -o "$WORK/cert.pdf" "$BASE/certificates/download?id=$CERT_ID"
+[ "$(head -c 5 "$WORK/cert.pdf")" = "%PDF-" ] && pass "student downloads a real PDF" || fail "download is not a PDF"
+grep -qa "Ayu Lestari" "$WORK/cert.pdf" && pass "the PDF is issued to the right student" || fail "PDF has the wrong name"
 
 echo "E2E smoke test passed."

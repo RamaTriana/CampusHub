@@ -9,6 +9,7 @@ use CampusHub\Core\Flash;
 use CampusHub\Core\Request;
 use CampusHub\Core\Response;
 use CampusHub\Core\Session;
+use CampusHub\Models\CertificateModel;
 use CampusHub\Models\CheckinModel;
 use CampusHub\Models\CommitteeCertificateFile;
 use CampusHub\Models\CommitteeDashboardModel;
@@ -477,6 +478,44 @@ final class CommitteeController extends Controller
         Flash::set('Success', 'Sertifikat dan poin SKKM berhasil diterbitkan.');
 
         return Response::redirect('/committee/certificates');
+    }
+
+    public function generateCertificates(Request $request): Response
+    {
+        $committeeId = $this->committeeId($request);
+        $eventId = $this->positiveId($request->post('id_event'));
+        $points = $this->queryString($request, 'skkm_points');
+        if (
+            $committeeId === null
+            || $eventId === null
+            || preg_match('/\A\d{1,6}(?:\.\d{1,2})?\z/', $points) !== 1
+            || (float) $points > 999999.99
+        ) {
+            Flash::set('Danger', 'Pilih event dan isi poin SKKM yang valid (contoh: 2 atau 2.50).');
+            return Response::redirect('/committee/certificates');
+        }
+
+        try {
+            $result = (new CertificateModel())->generateForEvent($committeeId, $eventId, $points, BASE_URL);
+        } catch (mysqli_sql_exception | RuntimeException $exception) {
+            $this->logDatabaseFailure($exception);
+            Flash::set('Danger', 'Sertifikat tidak dapat dibuat. Tidak ada perubahan yang hilang; coba lagi.');
+            return Response::redirect('/committee/certificates?event=' . $eventId);
+        }
+
+        if ($result['status'] !== 'done') {
+            Flash::set('Danger', 'Event tidak ditemukan atau bukan event yang ditugaskan kepada Anda.');
+            return Response::redirect('/committee/certificates');
+        }
+        $issued = (int) ($result['issued'] ?? 0);
+        Flash::set(
+            $issued > 0 ? 'Success' : 'Warning',
+            $issued > 0
+                ? sprintf('%d sertifikat diterbitkan untuk "%s", masing-masing dengan kode verifikasi.', $issued, $result['judul'] ?? '')
+                : 'Tidak ada peserta hadir yang belum memiliki sertifikat pada event ini.'
+        );
+
+        return Response::redirect('/committee/certificates?event=' . $eventId);
     }
 
     public function profile(Request $request): Response

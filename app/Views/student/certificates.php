@@ -21,7 +21,7 @@ require dirname(__DIR__, 3) . '/includes/student/layout-start.php';
             <td><?= \CampusHub\Core\View::escape($item['status_hadir'] ?? 'Belum diperiksa') ?></td>
             <td><?= \CampusHub\Core\View::escape($item['certificate_status'] ?? 'Belum diterbitkan') ?></td>
             <td><?= $item['certificate_status'] === 'Terbit' ? \CampusHub\Core\View::escape(number_format((float) $item['skkm_points'], 2, ',', '.')) : '—' ?></td>
-            <td><?php if ($item['certificate_status'] === 'Terbit' && $safePdf) : ?><a class="btn btn-outline btn-sm" href="/certificates/download?id=<?= (int) $item['id_sertifikat'] ?>">Unduh sertifikat</a><?php elseif ($item['certificate_status'] === 'Dicabut') : ?>Sertifikat dicabut<?php else : ?><?= $item['status_hadir'] === ATTENDANCE_PRESENT ? 'Belum diterbitkan' : 'Menunggu kehadiran' ?><?php endif; ?></td>
+            <td><?php if ($item['certificate_status'] === 'Terbit' && $safePdf) : ?><a class="btn btn-outline btn-sm" href="/certificates/download?id=<?= (int) $item['id_sertifikat'] ?>">Unduh sertifikat</a><?php if (!empty($item['kode_verifikasi'])) : ?><br><small>Kode verifikasi: <a href="/verify?kode=<?= \CampusHub\Core\View::escape($item['kode_verifikasi']) ?>"><?= \CampusHub\Core\View::escape($item['kode_verifikasi']) ?></a></small><?php endif; ?><?php elseif ($item['certificate_status'] === 'Dicabut') : ?>Sertifikat dicabut<?php else : ?><?= $item['status_hadir'] === ATTENDANCE_PRESENT ? 'Belum diterbitkan' : 'Menunggu kehadiran' ?><?php endif; ?></td>
         </tr><?php endforeach; endif; ?>
         </tbody>
     </table></div>
