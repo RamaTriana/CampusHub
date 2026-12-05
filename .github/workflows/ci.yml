@@ -72,9 +72,6 @@ jobs:
   tests:
     name: Test suite
     runs-on: ubuntu-latest
-    # TEMPORARY: some database-backed tests still fail (issue #4).
-    # Remove this line as part of #4 so a failing test blocks merging.
-    continue-on-error: true
     services:
       mysql:
         image: mysql:8.0

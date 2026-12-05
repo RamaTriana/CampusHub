@@ -39,6 +39,16 @@ $assert = static function (bool $condition, string $name) use (&$passed, &$faile
     fwrite(STDERR, "FAIL $name\n");
 };
 
+// Integration tests render real pages and need MySQL. Say so up front,
+// so a missing database is not mistaken for broken code.
+require_once __DIR__ . '/../config/database.php';
+try {
+    new \Database();
+} catch (RuntimeException $exception) {
+    fwrite(STDERR, "NOTE: database tidak tersedia (cek DB_* di .env atau jalankan lewat docker compose).\n"
+        . "      Tes integrasi dashboard akan gagal sampai database tersedia.\n");
+}
+
 $makeRouter = static function (): Router {
     $router = new Router();
     $router->registerMiddleware(
@@ -1690,17 +1700,25 @@ $assert(
     'auth middleware fails closed when the account store is unavailable'
 );
 
-$adminOperations = new \CampusHub\Models\AdminOperationsModel();
-$documentationPage = $adminOperations->documentation([], 25, 0);
+try {
+    $adminOperations = new \CampusHub\Models\AdminOperationsModel();
+    $documentationPage = $adminOperations->documentation([], 25, 0);
+    $certificatePage = $adminOperations->certificates([], 25, 0);
+} catch (RuntimeException $exception) {
+    // Without a database this used to be a fatal error that stopped the whole run.
+    $documentationPage = null;
+    $certificatePage = null;
+}
 $assert(
-    isset($documentationPage['items'], $documentationPage['total'])
+    is_array($documentationPage)
+        && isset($documentationPage['items'], $documentationPage['total'])
         && count($documentationPage['items']) <= 25
         && $documentationPage['total'] >= count($documentationPage['items']),
     'Admin documentation query returns a bounded page and total count'
 );
-$certificatePage = $adminOperations->certificates([], 25, 0);
 $assert(
-    isset($certificatePage['items'], $certificatePage['total'])
+    is_array($certificatePage)
+        && isset($certificatePage['items'], $certificatePage['total'])
         && count($certificatePage['items']) <= 25
         && $certificatePage['total'] >= count($certificatePage['items']),
     'Admin certificate query returns a bounded page and total count'
