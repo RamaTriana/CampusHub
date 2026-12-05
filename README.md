@@ -43,7 +43,7 @@ Browser ─▶ .htaccess ─▶ public/index.php ─▶ app/bootstrap.php ─▶
 
 - **Routing**: `routes/web.php` maps 80 routes (GET/POST) to controller methods, each with its middleware list.
 - **Security**: CSRF tokens on every POST, role-based access per route, prepared statements only, escaped output, a strict Content-Security-Policy (no inline scripts), `nosniff`/`DENY` framing headers, session ID rotation on login and a 2-hour idle timeout, login throttling (5 failures per account and IP in 15 minutes) with a constant-time check against username guessing, `.htaccess` blocking internal folders, and script execution blocked in every upload folder.
-- **Front end**: no build step. The landing page is a Three.js r170 scene (vendored in `public/assets/vendor/three`, MIT) loaded as a native ES module; the Inter font (OFL) is self-hosted; colours and layouts follow the CampusHub Figma file (navy #00236f, teal #006a61). Nothing is fetched from Google or a JS CDN, so it runs offline on Laragon.
+- **Front end**: no build step. The landing page is a Three.js r170 scene (vendored in `public/assets/vendor/three`, MIT) loaded as a native ES module; the Plus Jakarta Sans (OFL) is self-hosted; the "bento ceria" theme uses pastel tiles, ink indigo #1e1b4b and iris #4b3be8. Nothing is fetched from Google or a JS CDN, so it runs offline on Laragon.
 
 ### Folder structure
 

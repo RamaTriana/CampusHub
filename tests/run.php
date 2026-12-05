@@ -1386,7 +1386,7 @@ $assert(
     'admin dashboard links only to available administration modules and logout'
 );
 $assert(
-    str_contains($adminDashboardHtml, 'ch-admin-stats')
+    str_contains($adminDashboardHtml, 'ch-bento')
         && str_contains($adminDashboardHtml, 'href="/admin/users"')
         && str_contains($adminDashboardHtml, 'href="/admin/reports/export"'),
     'admin dashboard renders database-backed analytics and operational shortcuts'

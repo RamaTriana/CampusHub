@@ -65,4 +65,7 @@ $shortLabels = ['events' => 'Event', 'registrations' => 'Tiket Saya', 'schedule'
         <span><strong><?= \CampusHub\Core\View::escape($studentName) ?></strong><small>Portal Mahasiswa</small></span>
         <img src="<?= \CampusHub\Core\View::escape($photoUrl) ?>" alt="" width="40" height="40">
     </a>
+    <a class="ch-studentbar-exit" href="/logout.php" aria-label="Keluar dari akun" title="Keluar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M21 3v18"></path></svg>
+    </a>
 </header>

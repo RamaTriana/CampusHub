@@ -35,16 +35,11 @@ $statusClass = static fn (string $status): string => match ($status) {
     'Dibatalkan' => 'is-danger',
     default => 'is-neutral',
 };
-$cards = [
-    ['Total pengguna', (int) ($stats['users'] ?? 0), 'Akun terdaftar', 100, 'navy', '/admin/users',
-        '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path>'],
-    ['Organisasi', (int) ($stats['organizations'] ?? 0), 'HMJ, BEM, dan UKM', 100, 'teal', '/admin/organisasi/',
-        '<path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h.01M15 10h.01M9 14h.01M15 14h.01M10 21v-4h4v4"></path>'],
-    ['Event aktif', $published, $published . ' dari ' . $events . ' event dipublikasikan', $percent($published, $events), 'brown', '/admin/event/',
-        '<rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path>'],
-    ['Pendaftaran', $registrations, $pending . ' menunggu persetujuan', $percent($registrations - $pending, $registrations), 'blue', '/admin/participants',
-        '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path>'],
-];
+$hour = (int) date('G');
+$greeting = $hour < 11 ? 'Selamat pagi' : ($hour < 15 ? 'Selamat siang' : ($hour < 19 ? 'Selamat sore' : 'Selamat malam'));
+$proposalsWaiting = (int) ($stats['pending_proposals'] ?? 0);
+$drafts = (int) ($stats['draft_events'] ?? 0);
+$todo = ($pending > 0 ? 1 : 0) + ($drafts > 0 ? 1 : 0) + ($proposalsWaiting > 0 ? 1 : 0);
 ?>
 
 <body class="ch-dashboard ch-dashboard--admin">
@@ -58,77 +53,68 @@ $cards = [
         <?php require dirname(__DIR__, 3) . '/app/Views/layouts/admin/topbar.php'; ?>
 
         <div class="ch-content">
-            <?php
-            $hour = (int) date('G');
-            $greeting = $hour < 11 ? 'Selamat pagi' : ($hour < 15 ? 'Selamat siang' : ($hour < 19 ? 'Selamat sore' : 'Selamat malam'));
-            $dayNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-            $monthLong = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-            $proposalsWaiting = (int) ($stats['pending_proposals'] ?? 0);
-            $todo = ($pending > 0 ? 1 : 0) + ((int) ($stats['draft_events'] ?? 0) > 0 ? 1 : 0) + ($proposalsWaiting > 0 ? 1 : 0);
-            ?>
-            <section class="ch-command" aria-labelledby="admin-hello">
-                <div class="ch-command-copy">
-                    <p class="ch-command-date"><?= View::escape($dayNames[(int) date('w')] . ', ' . date('j') . ' ' . $monthLong[(int) date('n') - 1] . ' ' . date('Y')) ?></p>
-                    <h1 id="admin-hello"><?= View::escape($greeting) ?>, <?= View::escape(explode(' ', $adminName)[0]) ?>.</h1>
-                    <p><?= $todo > 0 ? 'Ada ' . (int) $todo . ' hal yang menunggu tindakanmu hari ini.' : 'Semua beres. Tidak ada yang menunggu tindakanmu hari ini.' ?></p>
-                </div>
-                <div class="ch-command-actions">
-                    <a class="ch-command-action" href="/admin/proposals"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><path d="M14 3v6h6M9 15l2 2 4-4"></path></svg>Tinjau proposal<?php if ($proposalsWaiting > 0) : ?><span class="ch-command-count"><?= (int) $proposalsWaiting ?></span><?php endif; ?></a>
-                    <a class="ch-command-action" href="/admin/participants?status=Menunggu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>Tinjau pendaftaran<?php if ($pending > 0) : ?><span class="ch-command-count"><?= (int) $pending ?></span><?php endif; ?></a>
-                    <a class="ch-command-action" href="/admin/reports/export"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>Export laporan</a>
-                </div>
-                <svg class="ch-command-art" viewBox="0 0 320 200" aria-hidden="true">
-                    <path d="M20 200V120h22v-18h14V84h14v116zM96 200V84h14v18h14v18h22v80z" fill="currentColor" opacity=".18"/>
-                    <path d="M170 200V130h130v70zM160 132l75-44 75 44z" fill="currentColor" opacity=".12"/>
-                    <circle cx="262" cy="52" r="26" fill="currentColor" opacity=".14"/>
-                </svg>
-            </section>
-
-            <?php if ($pending > 0 || (int) ($stats['draft_events'] ?? 0) > 0) : ?>
-                <div class="ch-notice ch-admin-alert" role="status">
-                    <span class="ch-notice-icon" aria-hidden="true">!</span>
-                    <p>
-                        Perlu ditindaklanjuti:
-                        <?php if ($pending > 0) : ?>
-                            <a href="/admin/participants?status=Menunggu"><?= (int) $pending ?> pendaftaran menunggu</a>
-                        <?php endif; ?>
-                        <?php if ((int) ($stats['draft_events'] ?? 0) > 0) : ?>
-                            <a href="/admin/event?status=Draft"><?= (int) $stats['draft_events'] ?> event berstatus Draft</a>
-                        <?php endif; ?>
-                    </p>
-                </div>
-            <?php endif; ?>
-
-            <section class="ch-admin-stats" aria-label="Ringkasan angka">
-                <?php foreach ($cards as [$label, $value, $hint, $bar, $tone, $href, $icon]) : ?>
-                    <a class="ch-stat ch-stat--<?= View::escape($tone) ?>" href="<?= View::escape($href) ?>">
-                        <span class="ch-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><?= $icon ?></svg></span>
-                        <span class="ch-stat-label"><?= View::escape($label) ?></span>
-                        <strong class="ch-stat-value"><?= number_format($value, 0, ',', '.') ?></strong>
-                        <span class="ch-stat-hint"><?= View::escape($hint) ?></span>
-                        <span class="ch-stat-bar" aria-hidden="true"><span style="width: <?= (int) $bar ?>%"></span></span>
-                    </a>
-                <?php endforeach; ?>
-            </section>
-
-            <div class="ch-admin-insights">
-                <section class="ch-panel" aria-labelledby="trend-title">
-                    <div class="ch-panel-head">
-                        <h2 id="trend-title">Tren Event</h2>
-                        <span class="ch-chip">6 bulan terakhir</span>
+            <div class="ch-bento">
+                <section class="ch-tile ch-tile--iris ch-hello ch-span-8" aria-labelledby="admin-hello">
+                    <p class="ch-hello-date"><?= View::escape(['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'][(int) date('w')] . ', ' . ch_date(date('Y-m-d'), true)) ?></p>
+                    <h1 id="admin-hello"><?= View::escape($greeting) ?>, <?= View::escape(explode(' ', $adminName)[0]) ?> 👋</h1>
+                    <p><?= $todo > 0 ? 'Ada ' . (int) $todo . ' hal yang menunggu tindakanmu hari ini.' : 'Semua beres, tidak ada yang menunggu tindakanmu.' ?></p>
+                    <div class="ch-hello-actions">
+                        <a class="ch-chip-action ch-chip-action--solid" href="/admin/proposals">📥 Tinjau proposal<?php if ($proposalsWaiting > 0) : ?><span class="ch-chip-count"><?= (int) $proposalsWaiting ?></span><?php endif; ?></a>
+                        <a class="ch-chip-action" href="/admin/participants?status=Menunggu">✅ Pendaftaran<?php if ($pending > 0) : ?><span class="ch-chip-count"><?= (int) $pending ?></span><?php endif; ?></a>
+                        <?php if ($drafts > 0) : ?><a class="ch-chip-action" href="/admin/event?status=Draft">📝 <?= (int) $drafts ?> draft</a><?php endif; ?>
+                        <a class="ch-chip-action" href="/admin/reports/export">⬇️ Export laporan</a>
                     </div>
+                    <svg class="ch-hello-art" viewBox="0 0 240 200" aria-hidden="true">
+                        <path d="M20 200V120h22v-18h14V84h14v116zM96 200V84h14v18h14v18h22v80z" fill="#fff" opacity=".16"/>
+                        <path d="M140 200v-62h90v62zM132 140l53-34 53 34z" fill="#fff" opacity=".12"/>
+                        <circle cx="200" cy="56" r="22" fill="#ffc44d" opacity=".9"/>
+                    </svg>
+                </section>
+
+                <section class="ch-tile ch-tile--ink ch-span-4" aria-labelledby="attendance-title">
+                    <h2 id="attendance-title">Tingkat kehadiran</h2>
+                    <p>Hadir dari pendaftaran yang disetujui.</p>
+                    <div class="ch-ring" style="--value: <?= (int) $attendanceRate ?>" role="img" aria-label="<?= (int) $attendanceRate ?> persen hadir">
+                        <strong><?= (int) $attendanceRate ?>%</strong><span>hadir</span>
+                    </div>
+                    <p class="ch-tile-foot"><b style="color:#fff"><?= number_format($present, 0, ',', '.') ?></b> hadir dari <?= number_format($approved, 0, ',', '.') ?> peserta</p>
+                </section>
+
+                <a class="ch-tile ch-tile--lilac ch-span-3" href="/admin/users">
+                    <span class="ch-emoji" aria-hidden="true">👥</span>
+                    <span class="ch-tile-label">Pengguna</span>
+                    <strong class="ch-tile-value"><?= number_format((int) ($stats['users'] ?? 0), 0, ',', '.') ?></strong>
+                    <span class="ch-tile-hint">akun terdaftar</span>
+                </a>
+                <a class="ch-tile ch-tile--mint ch-span-3" href="/admin/organisasi/">
+                    <span class="ch-emoji" aria-hidden="true">🏛️</span>
+                    <span class="ch-tile-label">Organisasi</span>
+                    <strong class="ch-tile-value"><?= (int) ($stats['organizations'] ?? 0) ?></strong>
+                    <span class="ch-tile-hint">HMJ, BEM, dan UKM</span>
+                </a>
+                <a class="ch-tile ch-tile--peach ch-span-3" href="/admin/event/">
+                    <span class="ch-emoji" aria-hidden="true">📅</span>
+                    <span class="ch-tile-label">Event aktif</span>
+                    <strong class="ch-tile-value"><?= (int) $published ?></strong>
+                    <span class="ch-tile-hint">dari <?= (int) $events ?> event</span>
+                    <span class="ch-meter" aria-hidden="true"><span style="width: <?= (int) $percent($published, $events) ?>%"></span></span>
+                </a>
+                <a class="ch-tile ch-tile--sky ch-span-3" href="/admin/participants">
+                    <span class="ch-emoji" aria-hidden="true">🎟️</span>
+                    <span class="ch-tile-label">Pendaftaran</span>
+                    <strong class="ch-tile-value"><?= number_format($registrations, 0, ',', '.') ?></strong>
+                    <span class="ch-tile-hint"><?= (int) $pending ?> menunggu persetujuan</span>
+                </a>
+
+                <section class="ch-tile ch-span-7" aria-labelledby="trend-title">
+                    <div class="ch-tile-head"><h2 id="trend-title">Tren event</h2><span class="ch-chip">6 bulan terakhir</span></div>
                     <?php if (array_sum(array_column($trend, 'total')) === 0) : ?>
                         <p class="ch-admin-empty">Belum ada event dalam enam bulan terakhir.</p>
                     <?php else : ?>
                         <ol class="ch-bars" aria-label="Jumlah event per bulan">
-                            <?php foreach ($trend as $index => $month) :
-                                $monthNumber = (int) substr((string) $month['month'], 5, 2);
-                                $isLast = $index === count($trend) - 1;
-                                ?>
-                                <li class="<?= $isLast ? 'is-current' : '' ?>">
-                                    <span class="ch-bar" style="height: <?= (int) round(((int) $month['total'] / $trendMax) * 100) ?>%">
-                                        <span class="ch-bar-value"><?= (int) $month['total'] ?></span>
-                                    </span>
+                            <?php foreach ($trend as $index => $month) : $monthNumber = (int) substr((string) $month['month'], 5, 2); ?>
+                                <li class="<?= $index === count($trend) - 1 ? 'is-current' : '' ?>">
+                                    <span class="ch-bar" style="height: <?= (int) round(((int) $month['total'] / $trendMax) * 100) ?>%"><span class="ch-bar-value"><?= (int) $month['total'] ?></span></span>
                                     <span class="ch-bar-label"><?= View::escape($monthNames[$monthNumber - 1] ?? '') ?></span>
                                 </li>
                             <?php endforeach; ?>
@@ -136,38 +122,18 @@ $cards = [
                     <?php endif; ?>
                 </section>
 
-                <section class="ch-panel ch-panel--navy" aria-labelledby="attendance-title">
-                    <h2 id="attendance-title">Tingkat Kehadiran</h2>
-                    <p>Peserta hadir dari pendaftaran yang disetujui.</p>
-                    <div class="ch-ring" style="--value: <?= (int) $attendanceRate ?>" role="img" aria-label="<?= (int) $attendanceRate ?> persen hadir">
-                        <strong><?= (int) $attendanceRate ?>%</strong>
-                        <span>hadir</span>
-                    </div>
-                    <dl class="ch-panel-foot">
-                        <div><dt>Hadir</dt><dd><?= number_format($present, 0, ',', '.') ?></dd></div>
-                        <div><dt>Disetujui</dt><dd><?= number_format($approved, 0, ',', '.') ?></dd></div>
-                    </dl>
-                </section>
-            </div>
-
-            <div class="ch-admin-insights ch-admin-insights--even">
-                <section class="ch-panel" aria-labelledby="top-events-title">
-                    <div class="ch-panel-head">
-                        <h2 id="top-events-title">Event paling diminati</h2>
-                        <a class="ch-link" href="/admin/reports">Laporan lengkap</a>
-                    </div>
+                <section class="ch-tile ch-tile--lemon ch-span-5" aria-labelledby="top-events-title">
+                    <span class="ch-emoji" aria-hidden="true">🔥</span>
+                    <div class="ch-tile-head"><h2 id="top-events-title">Paling diminati</h2></div>
                     <?php if ($topEvents === []) : ?>
                         <p class="ch-admin-empty">Belum ada pendaftaran.</p>
                     <?php else : ?>
                         <ol class="ch-rank">
-                            <?php foreach ($topEvents as $i => $event) : ?>
+                            <?php foreach (array_slice($topEvents, 0, 4) as $i => $event) : ?>
                                 <li>
                                     <span class="ch-rank-no"><?= (int) $i + 1 ?></span>
-                                    <span class="ch-rank-body">
-                                        <strong><?= View::escape($event['judul']) ?></strong>
-                                        <small><?= View::escape($event['nama_organisasi']) ?></small>
-                                        <span class="ch-rank-bar"><span style="width: <?= (int) round((int) $event['pendaftar'] / $topMax * 100) ?>%"></span></span>
-                                    </span>
+                                    <span class="ch-rank-body"><strong><?= View::escape($event['judul']) ?></strong><small><?= View::escape($event['nama_organisasi']) ?></small>
+                                        <span class="ch-rank-bar"><span style="width: <?= (int) round((int) $event['pendaftar'] / $topMax * 100) ?>%"></span></span></span>
                                     <span class="ch-rank-value"><?= (int) $event['pendaftar'] ?><small>/<?= (int) $event['kuota'] ?></small></span>
                                 </li>
                             <?php endforeach; ?>
@@ -175,23 +141,36 @@ $cards = [
                     <?php endif; ?>
                 </section>
 
-                <section class="ch-panel" aria-labelledby="org-activity-title">
-                    <div class="ch-panel-head">
-                        <h2 id="org-activity-title">Aktivitas organisasi</h2>
-                        <a class="ch-link" href="/admin/organisasi/">Kelola</a>
-                    </div>
+                <section class="ch-tile ch-tile--mint ch-span-5" aria-labelledby="org-activity-title">
+                    <span class="ch-emoji" aria-hidden="true">🏆</span>
+                    <div class="ch-tile-head"><h2 id="org-activity-title">Organisasi teraktif</h2></div>
                     <?php if ($organizationActivity === []) : ?>
                         <p class="ch-admin-empty">Belum ada organisasi.</p>
                     <?php else : ?>
                         <ul class="ch-org-activity">
-                            <?php foreach ($organizationActivity as $org) : ?>
+                            <?php foreach (array_slice($organizationActivity, 0, 4) as $org) : ?>
                                 <li>
                                     <span class="ch-org-avatar" aria-hidden="true"><?= View::escape(mb_strtoupper(mb_substr((string) $org['nama_organisasi'], 0, 2))) ?></span>
-                                    <span class="ch-rank-body">
-                                        <strong><?= View::escape($org['nama_organisasi']) ?></strong>
-                                        <span class="ch-rank-bar ch-rank-bar--teal"><span style="width: <?= (int) round((int) $org['events'] / $orgMax * 100) ?>%"></span></span>
-                                    </span>
+                                    <span class="ch-rank-body"><strong><?= View::escape($org['nama_organisasi']) ?></strong>
+                                        <span class="ch-rank-bar ch-rank-bar--teal"><span style="width: <?= (int) round((int) $org['events'] / $orgMax * 100) ?>%"></span></span></span>
                                     <span class="ch-rank-value"><?= (int) $org['events'] ?><small> event</small></span>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+                    <?php endif; ?>
+                </section>
+
+                <section class="ch-tile ch-tile--sky ch-span-7" aria-labelledby="admin-upcoming-events">
+                    <span class="ch-emoji" aria-hidden="true">🗓️</span>
+                    <div class="ch-tile-head"><h2 id="admin-upcoming-events">Segera berlangsung</h2></div>
+                    <?php if ($upcomingEvents === []) : ?>
+                        <p class="ch-admin-empty">Belum ada event terbit yang akan datang.</p>
+                    <?php else : ?>
+                        <ul class="ch-agenda">
+                            <?php foreach (array_slice($upcomingEvents, 0, 4) as $event) : ?>
+                                <li>
+                                    <time datetime="<?= View::escape($event['tanggal']) ?>"><strong><?= (int) date('j', strtotime((string) $event['tanggal'])) ?></strong><span><?= View::escape($monthNames[(int) date('n', strtotime((string) $event['tanggal'])) - 1] ?? '') ?></span></time>
+                                    <span><strong><?= View::escape($event['judul']) ?></strong><small><?= View::escape($event['lokasi']) ?>, <?= View::escape($event['nama_organisasi']) ?></small></span>
                                 </li>
                             <?php endforeach; ?>
                         </ul>
@@ -201,7 +180,7 @@ $cards = [
 
             <section class="ch-panel ch-panel--table" aria-labelledby="admin-recent-events">
                 <div class="ch-panel-head">
-                    <h2 id="admin-recent-events">Event Terbaru</h2>
+                    <h2 id="admin-recent-events">Event terbaru</h2>
                     <a class="ch-link" href="/admin/event/">Lihat semua event</a>
                 </div>
                 <?php if ($recentEvents === []) : ?>
@@ -209,16 +188,14 @@ $cards = [
                 <?php else : ?>
                     <div class="ch-table-wrap">
                         <table class="ch-table">
-                            <thead>
-                            <tr><th scope="col">Judul event</th><th scope="col">Organisasi</th><th scope="col">Tanggal</th><th scope="col">Status</th><th scope="col"><span class="ch-visually-hidden">Aksi</span></th></tr>
-                            </thead>
+                            <thead><tr><th scope="col">Judul event</th><th scope="col">Organisasi</th><th scope="col">Tanggal</th><th scope="col">Status</th><th scope="col"><span class="ch-visually-hidden">Aksi</span></th></tr></thead>
                             <tbody>
                             <?php foreach ($recentEvents as $event) : ?>
-                                <tr class="ch-row-<?= View::escape($statusClass((string) $event['status'])) ?>">
+                                <tr>
                                     <td><strong><?= View::escape($event['judul']) ?></strong><small><?= View::escape($event['nama_kategori']) ?></small></td>
                                     <td><?= View::escape($event['nama_organisasi']) ?></td>
-                                    <td><?= View::escape(date('j', strtotime((string) $event['tanggal'])) . ' ' . ($monthNames[(int) date('n', strtotime((string) $event['tanggal'])) - 1] ?? '') . ' ' . date('Y', strtotime((string) $event['tanggal']))) ?></td>
-                                    <td><span class="ch-pill <?= View::escape($statusClass((string) $event['status'])) ?>"><?= View::escape($event['status']) ?></span></td>
+                                    <td><?= View::escape(ch_date((string) $event['tanggal'])) ?></td>
+                                    <td><span class="ch-pill <?= View::escape(ch_tone((string) $event['status'])) ?>"><?= View::escape($event['status']) ?></span></td>
                                     <td><a class="ch-btn ch-btn--small" href="/admin/event/edit?id=<?= (int) $event['id_event'] ?>">Kelola</a></td>
                                 </tr>
                             <?php endforeach; ?>
@@ -227,23 +204,6 @@ $cards = [
                     </div>
                 <?php endif; ?>
             </section>
-
-            <?php if ($upcomingEvents !== []) : ?>
-                <section class="ch-panel" aria-labelledby="admin-upcoming-events">
-                    <div class="ch-panel-head"><h2 id="admin-upcoming-events">Event Mendatang</h2></div>
-                    <ul class="ch-agenda">
-                        <?php foreach ($upcomingEvents as $event) : ?>
-                            <li>
-                                <time datetime="<?= View::escape($event['tanggal']) ?>">
-                                    <strong><?= (int) date('j', strtotime((string) $event['tanggal'])) ?></strong>
-                                    <span><?= View::escape($monthNames[(int) date('n', strtotime((string) $event['tanggal'])) - 1] ?? '') ?></span>
-                                </time>
-                                <span><strong><?= View::escape($event['judul']) ?></strong><small><?= View::escape($event['lokasi']) ?>, <?= View::escape($event['nama_organisasi']) ?></small></span>
-                            </li>
-                        <?php endforeach; ?>
-                    </ul>
-                </section>
-            <?php endif; ?>
         </div>
 
         <?php require dirname(__DIR__, 3) . '/app/Views/layouts/admin/footer.php'; ?>

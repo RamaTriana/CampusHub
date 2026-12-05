@@ -22,47 +22,64 @@ $statusClass = static fn (string $status): string => match ($status) {
     default => '',
 };
 ?>
-<section class="ch-student-hero" aria-labelledby="student-welcome-title">
-    <p class="ch-student-hello">Halo, <?= View::escape($studentName) ?></p>
-    <h1 id="student-welcome-title">Cari Event Kampus Favoritmu</h1>
-    <form class="ch-hero-search" action="/student/events" method="get" role="search">
-        <label class="ch-visually-hidden" for="hero-q">Cari event</label>
-        <input id="hero-q" type="search" name="q" placeholder="Ketik workshop, lomba, atau seminar..." autocomplete="off">
-        <button type="submit">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
-            Temukan
-        </button>
-    </form>
-    <?php if ($categories !== []) : ?>
-        <nav class="ch-hero-chips" aria-label="Kategori event">
-            <?php foreach (array_slice($categories, 0, 5) as $category) : ?>
-                <a href="/student/events?category=<?= (int) $category['id_kategori'] ?>"><?= View::escape($category['nama_kategori']) ?></a>
-            <?php endforeach; ?>
-            <a href="/student/events">Filter lainnya</a>
-        </nav>
-    <?php endif; ?>
-</section>
-
-<div class="ch-content ch-student-content">
-    <section class="ch-student-stats" aria-label="Ringkasan aktivitas">
-        <a class="ch-student-stat" href="/student/registrations">
-            <span class="ch-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18M9 15l2 2 4-4"></path></svg></span>
-            <span><small>Event diikuti</small><strong><?= str_pad((string) (int) $stats['registrations'], 2, '0', STR_PAD_LEFT) ?></strong></span>
+<div class="ch-content">
+    <div class="ch-bento">
+        <section class="ch-tile ch-tile--iris ch-search-tile ch-span-8 ch-row-2" aria-labelledby="student-welcome-title">
+            <p class="ch-hello-date">Halo, <?= View::escape(explode(' ', $studentName)[0]) ?> 👋</p>
+            <h1 id="student-welcome-title">Mau ikut event apa minggu ini?</h1>
+            <form class="ch-hero-search" action="/student/events" method="get" role="search">
+                <label class="ch-visually-hidden" for="hero-q">Cari event</label>
+                <input id="hero-q" type="search" name="q" placeholder="Workshop, lomba, seminar..." autocomplete="off">
+                <button type="submit">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+                    Cari
+                </button>
+            </form>
+            <?php if ($categories !== []) : ?>
+                <nav class="ch-hero-chips" aria-label="Kategori event">
+                    <?php foreach (array_slice($categories, 0, 5) as $category) : ?>
+                        <a href="/student/events?category=<?= (int) $category['id_kategori'] ?>"><?= View::escape($category['nama_kategori']) ?></a>
+                    <?php endforeach; ?>
+                </nav>
+            <?php endif; ?>
+            <div class="ch-search-art" aria-hidden="true"><span>🎤</span><span>🏆</span><span>💻</span><span>🏓</span><span>📸</span><span>🌴</span></div>
+        </section>
+        <a class="ch-tile ch-tile--lilac ch-span-4" href="/student/registrations">
+            <span class="ch-emoji" aria-hidden="true">🎟️</span>
+            <span class="ch-tile-label">Event diikuti</span>
+            <strong class="ch-tile-value"><?= (int) $stats['registrations'] ?></strong>
+            <span class="ch-tile-hint">lihat tiketmu</span>
         </a>
-        <a class="ch-student-stat ch-student-stat--teal" href="/student/certificates">
-            <span class="ch-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"></circle><path d="m9.5 9 1.8 1.8L15 7.5M8.2 14.2 7 22l5-3 5 3-1.2-7.8"></path></svg></span>
-            <span><small>Sertifikat</small><strong><?= str_pad((string) (int) $stats['certificates'], 2, '0', STR_PAD_LEFT) ?></strong></span>
+        <a class="ch-tile ch-tile--lemon ch-span-4" href="/student/certificates">
+            <span class="ch-emoji" aria-hidden="true">🏅</span>
+            <span class="ch-tile-label">Sertifikat</span>
+            <strong class="ch-tile-value"><?= (int) $stats['certificates'] ?></strong>
+            <span class="ch-tile-hint">buka lemari piagam</span>
         </a>
-        <a class="ch-student-stat ch-student-stat--brown" href="/student/schedule">
-            <span class="ch-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 14h4l2 3h4l2-3h4M4 14l2-8h12l2 8v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"></path></svg></span>
-            <span><small>Event akan datang</small><strong><?= str_pad((string) (int) $stats['upcoming'], 2, '0', STR_PAD_LEFT) ?></strong></span>
+        <a class="ch-tile ch-tile--mint ch-span-4" href="/student/schedule">
+            <span class="ch-emoji" aria-hidden="true">⏰</span>
+            <span class="ch-tile-label">Event akan datang</span>
+            <strong class="ch-tile-value"><?= (int) $stats['upcoming'] ?></strong>
+            <span class="ch-tile-hint">yang sudah disetujui</span>
         </a>
-    </section>
+        <a class="ch-tile ch-tile--pink ch-span-4" href="/student/checkin">
+            <span class="ch-emoji" aria-hidden="true">📲</span>
+            <span class="ch-tile-label">Lagi di acara?</span>
+            <strong class="ch-tile-value" style="font-size:1.6rem">Check-in sekarang</strong>
+            <span class="ch-tile-hint">masukkan kode 6 huruf atau pindai QR</span>
+        </a>
+        <a class="ch-tile ch-tile--sky ch-span-4" href="/student/organizations">
+            <span class="ch-emoji" aria-hidden="true">🏛️</span>
+            <span class="ch-tile-label">Organisasi kampus</span>
+            <strong class="ch-tile-value" style="font-size:1.6rem">Kenali HMJ &amp; UKM</strong>
+            <span class="ch-tile-hint">lihat event dan galeri mereka</span>
+        </a>
+    </div>
 
     <section aria-labelledby="open-events-title">
         <div class="ch-student-section-head">
             <div>
-                <h2 id="open-events-title">Event mendatang untukmu</h2>
+                <h2 id="open-events-title">Event mendatang 🔥</h2>
                 <p>Event yang dipublikasikan dan masih punya kuota.</p>
             </div>
             <a class="ch-link" href="/student/events">Lihat semua</a>

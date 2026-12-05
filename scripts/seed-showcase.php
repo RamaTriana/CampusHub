@@ -68,8 +68,10 @@ if (!$hasColumn) {
     fwrite(STDERR, "Skema database belum terbaru. Jalankan dulu: php scripts/migrate.php\n");
     exit(1);
 }
-if ($q('SELECT id_organisasi FROM organisasi WHERE nama_organisasi = ?', ['HMJ Teknologi Informasi'])->fetch_row() !== null) {
-    echo "Data contoh sudah ada (organisasi HMJ Teknologi Informasi ditemukan). Tidak ada yang diubah.\n";
+// Marker: the showcase panitia account. Existing organisations with the same
+// names (your own data) are reused, not duplicated.
+if ($q('SELECT id_user FROM users WHERE username = ?', ['panitia.hmjti'])->fetch_row() !== null) {
+    echo "Data contoh sudah pernah dibuat (akun panitia.hmjti ada). Tidak ada yang diubah.\n";
     exit(0);
 }
 
@@ -150,6 +152,15 @@ try {
         ['BEM PNB', 'Badan Eksekutif Mahasiswa Politeknik Negeri Bali.', 'logo-bem.png', null],
         ['UKM Fotografi', 'Belajar fotografi dan mendokumentasikan kegiatan kampus.', 'logo-fotografi.png', null],
     ] as [$name, $desc, $logo, $template]) {
+        $existing = $q('SELECT id_organisasi, logo, deskripsi, template_sertifikat FROM organisasi WHERE nama_organisasi = ?', [$name])->fetch_assoc();
+        if ($existing !== null) {
+            // Keep the user's own data; only fill what is empty.
+            $q('UPDATE organisasi SET logo = COALESCE(NULLIF(logo, \'\'), ?), deskripsi = COALESCE(NULLIF(deskripsi, \'\'), ?),
+                    template_sertifikat = COALESCE(template_sertifikat, ?) WHERE id_organisasi = ?',
+                [$copy($logo, 'organisasi'), $desc, $template ? $copy($template, 'sertifikat') : null, (int) $existing['id_organisasi']]);
+            $orgs[$name] = (int) $existing['id_organisasi'];
+            continue;
+        }
         $orgs[$name] = (int) $q(
             'INSERT INTO organisasi (nama_organisasi, logo, deskripsi, template_sertifikat) VALUES (?, ?, ?, ?)',
             [$name, $copy($logo, 'organisasi'), $desc, $template ? $copy($template, 'sertifikat') : null]
@@ -176,7 +187,7 @@ try {
     $students = [];
     for ($i = 1; $i <= 28; $i++) {
         $name = $first[($i - 1) % 16] . ' ' . $last[($i * 7) % 16] . ' ' . $last[($i * 3) % 16];
-        $students[] = $newUser($name, sprintf('mhs%02d', $i), ROLE_STUDENT, null, sprintf('2515354%03d', $i));
+        $students[] = $newUser($name, sprintf('mhs%02d', $i), ROLE_STUDENT, null, sprintf('DEMO-%04d', $i));
     }
 
     // Events -------------------------------------------------------------------

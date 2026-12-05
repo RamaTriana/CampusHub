@@ -1,32 +1,52 @@
-/* Self-hosted Inter (SIL Open Font License, see fonts/OFL-Inter.txt).
-   One family for the whole product, as in the Figma design. */
+/* Self-hosted Plus Jakarta Sans (SIL Open Font License, see
+   fonts/OFL-PlusJakartaSans.txt): friendly, rounded, made in Jakarta. */
 @font-face {
-  font-family: "Inter";
-  src: url("../fonts/inter.woff") format("woff");
-  font-weight: 400 800;
+  font-family: "Plus Jakarta Sans";
+  src: url("../fonts/plus-jakarta-sans.woff") format("woff");
+  font-weight: 200 800;
   font-style: normal;
   font-display: swap;
 }
 
-/* Design tokens taken from the CampusHub Figma file (Material 3 roles). */
+/* "Bento ceria" design tokens. */
 :root {
-  --ch-primary: #00236f;            /* navy: sidebar, hero, headings */
-  --ch-primary-container: #264191;  /* active nav, chips */
+  --ch-primary: #1e1b4b;            /* ink indigo: headings, dark tiles */
+  --ch-primary-container: #ece9ff;  /* lilac surface */
   --ch-on-primary: #ffffff;
-  --ch-secondary: #006a61;          /* teal: main actions (Daftar, Temukan) */
-  --ch-secondary-container: #86f2e4;
-  --ch-tertiary: #5c3800;           /* brown: "akan datang", competition */
-  --ch-tertiary-container: #ffddb8;
-  --ch-amber: #ffb95f;
-  --ch-error: #ba1a1a;
-  --ch-error-container: #ffdad6;
-  --ch-surface: #f8f9ff;            /* page background */
-  --ch-surface-low: #eff4ff;        /* table heads, search fields, footer */
-  --ch-surface-high: #dce9ff;
+  --ch-secondary: #4b3be8;          /* iris: main actions, active states */
+  --ch-secondary-container: #ded9ff;
+  --ch-tertiary: #b44d16;           /* warm text on peach */
+  --ch-tertiary-container: #ffe4d2;
+  --ch-amber: #ffc44d;
+  --ch-error: #d92d4b;
+  --ch-error-container: #ffe1e6;
+  --ch-surface: #f6f5fb;            /* page */
+  --ch-surface-low: #efedf8;
+  --ch-surface-high: #e6e3f5;
   --ch-card: #ffffff;
-  --ch-outline: #c5c6d2;
-  --ch-outline-soft: #dfe3ee;
-  --ch-text: #0b1c30;
-  --ch-text-soft: #444651;
-  --ch-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ch-outline: #d9d6e8;
+  --ch-outline-soft: #ebe9f4;
+  --ch-text: #1e1b4b;
+  --ch-text-soft: #5d5a7a;
+  --ch-font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* pastel tiles */
+  --pastel-lilac: #ece9ff;
+  --pastel-mint: #d8f5e8;
+  --pastel-peach: #ffe4d2;
+  --pastel-sky: #dbeeff;
+  --pastel-lemon: #fff3c4;
+  --pastel-pink: #ffe1ec;
+  --ink-mint: #0f6b47;
+  --ink-peach: #b44d16;
+  --ink-sky: #155a9c;
+  --ink-lemon: #7a5a00;
+  --ink-pink: #a3224f;
+
+  --radius-xl: 28px;
+  --radius-lg: 22px;
+  --radius-md: 16px;
+  --radius-sm: 12px;
+  --shadow-soft: 0 1px 2px rgba(30, 27, 75, .04), 0 8px 24px rgba(30, 27, 75, .06);
+  --shadow-lift: 0 2px 4px rgba(30, 27, 75, .05), 0 18px 40px rgba(30, 27, 75, .12);
 }

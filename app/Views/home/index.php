@@ -39,6 +39,7 @@ $icon = static fn (string $name): string => match ($name) {
     </nav>
     <div class="lp-nav-actions">
         <?php if ($signedIn) : ?>
+            <a class="lp-btn lp-btn--ghost" href="/logout.php">Keluar</a>
             <a class="lp-btn lp-btn--primary" href="<?= View::escape($dashboardUrl) ?>">Buka dashboard</a>
         <?php else : ?>
             <a class="lp-btn lp-btn--ghost" href="/login">Masuk</a>

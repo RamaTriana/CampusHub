@@ -258,7 +258,7 @@ function start() {
     textCanvas.height = 256;
     const ctx = textCanvas.getContext('2d');
     ctx.fillStyle = '#ffffff';
-    ctx.font = '700 170px Inter, Arial, sans-serif';
+    ctx.font = '800 170px "Plus Jakarta Sans", Arial, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('POLITEKNIK NEGERI BALI', 1024, 136);
@@ -487,7 +487,7 @@ function start() {
     place();
     renderer.shadowMap.needsUpdate = true;
     // Redraw the letters once Inter has loaded.
-    document.fonts?.load('700 170px Inter').then(() => {
+    document.fonts?.load('800 170px "Plus Jakarta Sans"').then(() => {
         ctx.clearRect(0, 0, textCanvas.width, textCanvas.height);
         ctx.fillText('POLITEKNIK NEGERI BALI', 1024, 136);
         textTex.needsUpdate = true;
