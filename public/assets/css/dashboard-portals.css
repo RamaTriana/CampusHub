@@ -2770,3 +2770,17 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Self check-in (issue #9) */
+.ch-checkin-panel { margin: 1.5rem 0; padding: 1.25rem; border: 1px solid rgba(15, 23, 42, 0.12); border-radius: 12px; background: #fff; }
+.ch-checkin-panel h2 { margin: 0 0 0.25rem; font-size: 1.125rem; }
+.ch-checkin-panel p { margin: 0 0 1rem; }
+.ch-checkin-active { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; padding: 1rem; border-radius: 10px; background: rgba(37, 99, 235, 0.06); }
+.ch-checkin-active > div { display: grid; gap: 0.25rem; }
+.ch-checkin-event { font-weight: 600; }
+.ch-checkin-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 2.25rem; letter-spacing: 0.3em; line-height: 1.1; }
+.ch-checkin-open { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem; }
+.ch-checkin-open label { display: grid; gap: 0.25rem; min-width: min(100%, 18rem); }
+.ch-checkin-form { display: grid; gap: 0.5rem; max-width: 22rem; }
+.ch-checkin-input { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 1.5rem; letter-spacing: 0.25em; text-transform: uppercase; }
+.ch-checkin-help { margin-top: 0.75rem; font-size: 0.875rem; opacity: 0.75; }

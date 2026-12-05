@@ -134,6 +134,12 @@ jobs:
           echo "POST /login redirects to: $location"
           echo "$location" | grep -q "/admin/dashboard"
 
+      - name: End-to-end smoke test (check-in, certificates)
+        env:
+          BASE: http://localhost:8080
+          DEMO_PASSWORD: ci-demo-password-123
+        run: bash tests/e2e/smoke.sh
+
       - name: Internal paths are blocked from the web
         run: |
           for path in /database.sql /config/database.php /scripts/seed.php /.env /docs/sql/reference-queries.sql; do

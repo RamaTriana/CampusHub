@@ -9,6 +9,7 @@ use CampusHub\Core\Flash;
 use CampusHub\Core\Request;
 use CampusHub\Core\Response;
 use CampusHub\Core\Session;
+use CampusHub\Models\CheckinModel;
 use CampusHub\Models\CommitteeCertificateFile;
 use CampusHub\Models\CommitteeDashboardModel;
 use CampusHub\Models\CommitteeDocumentationImage;
@@ -177,6 +178,7 @@ final class CommitteeController extends Controller
             $result = $model->attendance($committeeId, $filters, 25, ($page - 1) * 25);
             $summary = $model->attendanceSummary($committeeId, $filters['event']);
             $events = $model->eventOptions($committeeId);
+            $checkinSessions = (new CheckinModel())->activeSessions($committeeId);
         } catch (mysqli_sql_exception | RuntimeException $exception) {
             $this->logDatabaseFailure($exception);
             return Response::text('Data kehadiran sedang tidak tersedia.', 503);
@@ -190,8 +192,63 @@ final class CommitteeController extends Controller
             'summary' => $summary,
             'events' => $events,
             'filters' => $filters,
+            'checkinSessions' => $checkinSessions,
+            'checkinMinutes' => CheckinModel::SESSION_MINUTES,
             'flash' => Flash::pull(),
         ]);
+    }
+
+    public function openCheckin(Request $request): Response
+    {
+        $committeeId = $this->committeeId($request);
+        $eventId = $this->positiveId($request->post('id_event'));
+        if ($committeeId === null || $eventId === null) {
+            Flash::set('Danger', 'Pilih event untuk membuka sesi check-in.');
+            return Response::redirect('/committee/attendance');
+        }
+
+        try {
+            $result = (new CheckinModel())->openSession($committeeId, $eventId);
+        } catch (mysqli_sql_exception | RuntimeException $exception) {
+            $this->logDatabaseFailure($exception);
+            Flash::set('Danger', 'Sesi check-in tidak dapat dibuka.');
+            return Response::redirect('/committee/attendance');
+        }
+
+        [$type, $message] = match ($result['status']) {
+            'opened' => ['Success', sprintf(
+                'Sesi check-in "%s" dibuka. Kode: %s, berlaku sampai %s.',
+                $result['judul'] ?? '',
+                $result['kode'] ?? '',
+                substr((string) ($result['berlaku_sampai'] ?? ''), 11, 5)
+            )],
+            'not_published' => ['Warning', 'Check-in hanya bisa dibuka untuk event berstatus Publish.'],
+            default => ['Danger', 'Event tidak ditemukan atau bukan event yang ditugaskan kepada Anda.'],
+        };
+        Flash::set($type, $message);
+
+        return Response::redirect('/committee/attendance?event=' . $eventId);
+    }
+
+    public function closeCheckin(Request $request): Response
+    {
+        $committeeId = $this->committeeId($request);
+        $eventId = $this->positiveId($request->post('id_event'));
+        if ($committeeId === null || $eventId === null) {
+            Flash::set('Danger', 'Data sesi check-in tidak valid.');
+            return Response::redirect('/committee/attendance');
+        }
+
+        try {
+            $closed = (new CheckinModel())->closeSession($committeeId, $eventId);
+        } catch (mysqli_sql_exception | RuntimeException $exception) {
+            $this->logDatabaseFailure($exception);
+            Flash::set('Danger', 'Sesi check-in tidak dapat ditutup.');
+            return Response::redirect('/committee/attendance');
+        }
+        Flash::set($closed ? 'Success' : 'Warning', $closed ? 'Sesi check-in ditutup.' : 'Tidak ada sesi check-in yang terbuka.');
+
+        return Response::redirect('/committee/attendance?event=' . $eventId);
     }
 
     public function updateAttendance(Request $request): Response

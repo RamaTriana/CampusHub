@@ -72,6 +72,31 @@ $makeRouter = static function (): Router {
 
 $handler = [RouterTestController::class, 'ok'];
 
+// --- Access codes for check-in and certificate verification (issues #9, #10) ---
+$generatedCodes = array_map(static fn (): string => \CampusHub\Models\AccessCode::generate(6), range(1, 200));
+$assert(
+    array_filter($generatedCodes, static fn (string $code): bool => !\CampusHub\Models\AccessCode::isWellFormed($code, 6)) === []
+        && count(array_unique($generatedCodes)) > 190,
+    'check-in codes use 6 unambiguous characters and are random'
+);
+$assert(
+    \CampusHub\Models\AccessCode::normalize(' k7m2-qx ') === 'K7M2QX'
+        && \CampusHub\Models\AccessCode::normalize(['K7M2QX']) === '',
+    'access codes are normalized from typed input and reject non-strings'
+);
+$assert(
+    !\CampusHub\Models\AccessCode::isWellFormed('K7M2Q0', 6)
+        && !\CampusHub\Models\AccessCode::isWellFormed('K7M2QI', 6)
+        && !\CampusHub\Models\AccessCode::isWellFormed('K7M2Q', 6),
+    'access codes reject ambiguous characters and wrong lengths'
+);
+$assert(
+    \CampusHub\Models\AccessCode::parseVerification('abcd efgh-jklm') === 'ABCD-EFGH-JKLM'
+        && \CampusHub\Models\AccessCode::parseVerification('ABCD-EFGH') === null
+        && preg_match('/\A[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}\z/', \CampusHub\Models\AccessCode::verificationCode()) === 1,
+    'verification codes are formatted XXXX-XXXX-XXXX and parsed leniently'
+);
+
 // --- Seeder helpers (issue #6) ---
 require_once __DIR__ . '/../scripts/seed-lib.php';
 $seedArgs = campushub_seed_parse_args(['seed.php', '--demo', '--bogus']);
@@ -1783,7 +1808,65 @@ $assert(
     'Admin documentation and certificate pagination preserve active filters'
 );
 
-$expectedTests = 184;
+// --- Self check-in routes (issue #9); these paths never reach the database ---
+$checkinRouter = $makeRouter();
+$registerAuthRoutes($checkinRouter);
+$checkinCsrf = \CampusHub\Core\CsrfToken::get();
+$checkinStudentSession = $_SESSION;
+$checkinStudentSession['is_login'] = true;
+$checkinStudentSession['user_id'] = 3;
+$checkinStudentSession['role'] = ROLE_STUDENT;
+$checkinStudentSession['nama'] = 'Mahasiswa Test';
+$checkinCommitteeSession = $checkinStudentSession;
+$checkinCommitteeSession['user_id'] = 2;
+$checkinCommitteeSession['role'] = ROLE_COMMITTEE;
+
+$checkinPage = $checkinRouter->dispatch(new Request('GET', '/student/checkin', ['kode' => 'k7m2qx'], [], $checkinStudentSession));
+$assert(
+    $checkinPage->status() === 200
+        && str_contains($checkinPage->body(), 'name="kode"')
+        && str_contains($checkinPage->body(), 'value="K7M2QX"')
+        && str_contains($checkinPage->body(), 'name="_csrf_token"'),
+    'student check-in page renders a CSRF-protected code form with a normalized prefilled code'
+);
+$checkinWrongRole = $checkinRouter->dispatch(new Request('GET', '/student/checkin', [], [], $checkinCommitteeSession));
+$assert(
+    $checkinWrongRole->status() === 302
+        && ($checkinWrongRole->headers()['Location'] ?? '') === '/committee/dashboard',
+    'student check-in page is only for students'
+);
+$_SESSION['checkin_failures'] = array_fill(0, 5, time());
+$checkinLimited = $checkinRouter->dispatch(new Request(
+    'POST',
+    '/student/checkin',
+    [],
+    ['_csrf_token' => $checkinCsrf, 'kode' => 'K7M2QX'],
+    $checkinStudentSession
+));
+$checkinLimitedFlash = \CampusHub\Core\Flash::pull();
+unset($_SESSION['checkin_failures']);
+$assert(
+    $checkinLimited->status() === 302
+        && ($checkinLimited->headers()['Location'] ?? '') === '/student/checkin'
+        && ($checkinLimitedFlash['type'] ?? null) === 'Danger'
+        && str_contains((string) ($checkinLimitedFlash['message'] ?? ''), 'Terlalu banyak'),
+    'student check-in is rate limited after 5 wrong codes in 10 minutes'
+);
+$openWithoutEvent = $checkinRouter->dispatch(new Request(
+    'POST',
+    '/committee/checkin/open',
+    [],
+    ['_csrf_token' => $checkinCsrf],
+    $checkinCommitteeSession
+));
+$openWithoutEventFlash = \CampusHub\Core\Flash::pull();
+$assert(
+    $openWithoutEvent->status() === 302
+        && ($openWithoutEventFlash['type'] ?? null) === 'Danger',
+    'committee cannot open a check-in session without choosing an event'
+);
+
+$expectedTests = 192;
 echo sprintf("\n%d/%d tests passed.\n", $passed, $expectedTests);
 $exitCode = $failed === 0 && $passed === $expectedTests ? 0 : 1;
 ob_end_flush();
