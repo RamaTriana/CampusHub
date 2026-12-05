@@ -51,7 +51,7 @@ final class EventModel
 
         return PreparedQuery::execute(
             $this->connection,
-            'SELECT e.id_event, e.judul, e.tanggal, e.jam, e.lokasi, e.kuota,
+            'SELECT e.id_event, e.judul, e.tanggal, e.jam, e.lokasi, e.kuota, e.poster,
                     o.nama_organisasi, k.nama_kategori
              FROM event e
              INNER JOIN organisasi o ON o.id_organisasi = e.id_organisasi

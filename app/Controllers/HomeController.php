@@ -20,7 +20,16 @@ final class HomeController extends Controller
         $eventsAvailable = true;
 
         try {
-            $events = (new EventModel())->upcomingPublic(date('Y-m-d'), 6);
+            $events = array_map(static function (array $event): array {
+                $file = basename((string) ($event['poster'] ?? ''));
+                $event['poster_url'] = $file !== ''
+                    && preg_match('/\A[a-zA-Z0-9._-]+\.(?:jpg|jpeg|png)\z/i', $file) === 1
+                    && is_file(dirname(__DIR__, 2) . '/assets/uploads/poster/' . $file)
+                    ? '/assets/uploads/poster/' . rawurlencode($file)
+                    : null;
+
+                return $event;
+            }, (new EventModel())->upcomingPublic(date('Y-m-d'), 8));
         } catch (mysqli_sql_exception | RuntimeException $exception) {
             // The landing page must still load while the database is down.
             error_log('CampusHub landing events unavailable (' . get_class($exception) . ').');

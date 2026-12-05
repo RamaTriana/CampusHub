@@ -1,16 +1,32 @@
-/* Self-hosted fonts (SIL Open Font License, see fonts/OFL-*.txt).
-   No external font requests: works offline and keeps the CSP tight. */
+/* Self-hosted Inter (SIL Open Font License, see fonts/OFL-Inter.txt).
+   One family for the whole product, as in the Figma design. */
 @font-face {
-  font-family: "Plus Jakarta Sans";
-  src: url("../fonts/plus-jakarta-sans.woff") format("woff");
-  font-weight: 200 800;
+  font-family: "Inter";
+  src: url("../fonts/inter.woff") format("woff");
+  font-weight: 400 800;
   font-style: normal;
   font-display: swap;
 }
-@font-face {
-  font-family: "Bricolage Grotesque";
-  src: url("../fonts/bricolage-grotesque.woff") format("woff");
-  font-weight: 500 800;
-  font-style: normal;
-  font-display: swap;
+
+/* Design tokens taken from the CampusHub Figma file (Material 3 roles). */
+:root {
+  --ch-primary: #00236f;            /* navy: sidebar, hero, headings */
+  --ch-primary-container: #264191;  /* active nav, chips */
+  --ch-on-primary: #ffffff;
+  --ch-secondary: #006a61;          /* teal: main actions (Daftar, Temukan) */
+  --ch-secondary-container: #86f2e4;
+  --ch-tertiary: #5c3800;           /* brown: "akan datang", competition */
+  --ch-tertiary-container: #ffddb8;
+  --ch-amber: #ffb95f;
+  --ch-error: #ba1a1a;
+  --ch-error-container: #ffdad6;
+  --ch-surface: #f8f9ff;            /* page background */
+  --ch-surface-low: #eff4ff;        /* table heads, search fields, footer */
+  --ch-surface-high: #dce9ff;
+  --ch-card: #ffffff;
+  --ch-outline: #c5c6d2;
+  --ch-outline-soft: #dfe3ee;
+  --ch-text: #0b1c30;
+  --ch-text-soft: #444651;
+  --ch-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
