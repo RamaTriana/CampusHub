@@ -35,3 +35,18 @@
         sync();
     });
 })();
+
+// Tables become stacked cards on phones: copy each column heading into its cells.
+(() => {
+    document.querySelectorAll('table.table, table.ch-table:not(.ch-skkm-matrix)').forEach((table) => {
+        const heads = [...table.querySelectorAll('thead th')].map((th) => th.textContent.trim());
+        if (!heads.length) return;
+        table.classList.add('ch-stack');
+        table.querySelectorAll('tbody tr').forEach((row) => {
+            [...row.children].forEach((cell, index) => {
+                if (cell.colSpan > 1) { cell.classList.add('ch-stack-full'); return; }
+                if (heads[index] && !cell.hasAttribute('data-label')) cell.setAttribute('data-label', heads[index]);
+            });
+        });
+    });
+})();

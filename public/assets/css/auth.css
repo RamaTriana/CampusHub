@@ -194,3 +194,14 @@ body.au { background: var(--ch-surface); }
 .au-reveal { color: var(--ch-secondary); }
 .au-reveal:hover { background: var(--ch-secondary-container); }
 .au-switch a, .au-back:hover { color: var(--ch-secondary); }
+@media (max-width: 860px) {
+  .au-shell { grid-template-columns: minmax(0, 1fr); padding: 8px; gap: 8px; }
+  .au-grid { grid-template-columns: minmax(0, 1fr); }
+  .au-main { padding: 1.5rem 1.1rem; }
+  .au-field input { min-width: 0; width: 100%; }
+}
+@media (max-width: 860px) {
+  .au-side { min-height: 0 !important; padding: 1.4rem 1.3rem 1.6rem !important; }
+  .au-side .au-skyline { display: none; }
+  .au-side::before { background: none; }
+}
