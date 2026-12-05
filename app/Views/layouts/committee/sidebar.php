@@ -30,8 +30,7 @@ $committeeMenu = [
 
 <aside class="ch-sidebar" id="ch-sidebar" aria-label="Navigasi panitia">
     <a class="ch-brand" href="/committee/dashboard" aria-label="CampusHub, dashboard panitia">
-        <img src="/public/assets/images/logo.png" alt="" width="44" height="44">
-        <span><strong>CampusHub</strong><small>Ruang kerja panitia</small></span>
+        <span><strong>CampusHub</strong><small>Portal Panitia</small></span>
     </a>
     <p class="ch-nav-label">MENU PANITIA</p>
     <nav class="ch-nav" aria-label="Menu panitia">
@@ -43,6 +42,10 @@ $committeeMenu = [
             </a>
         <?php endforeach; ?>
     </nav>
+    <a class="ch-sidebar-cta" href="/committee/attendance">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2m10 0h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M8 12h8"></path></svg>
+        Buka Sesi Check-in
+    </a>
     <div class="ch-sidebar-bottom">
         <p>Akun aktif</p>
         <strong><?= \CampusHub\Core\View::escape($committeeName) ?></strong>

@@ -55,10 +55,34 @@ final class AdminOperationsModel
              LIMIT 5'
         )->fetch_all(MYSQLI_ASSOC);
 
+        // Events per month for the last six months (by event date).
+        $firstMonth = (new \DateTimeImmutable('first day of this month'))->modify('-5 months');
+        $monthRows = PreparedQuery::execute(
+            $this->connection,
+            'SELECT DATE_FORMAT(tanggal, \'%Y-%m\') AS bulan, COUNT(*) AS total
+             FROM event WHERE tanggal >= ? GROUP BY bulan',
+            [$firstMonth->format('Y-m-d')]
+        )->fetch_all(MYSQLI_ASSOC);
+        $byMonth = array_column($monthRows, 'total', 'bulan');
+        $trend = [];
+        for ($i = 0; $i < 6; $i++) {
+            $month = $firstMonth->modify("+{$i} months");
+            $trend[] = ['month' => $month->format('Y-m'), 'total' => (int) ($byMonth[$month->format('Y-m')] ?? 0)];
+        }
+
+        // Attendance rate: present / approved registrations.
+        $attendance = $this->connection->query(
+            'SELECT
+                (SELECT COUNT(*) FROM pendaftaran WHERE status = \'Disetujui\') AS approved,
+                (SELECT COUNT(*) FROM kehadiran WHERE status_hadir = \'Hadir\') AS present'
+        )->fetch_assoc() ?: ['approved' => 0, 'present' => 0];
+
         return [
             'stats' => array_map('intval', $summary),
             'recentEvents' => $recentEvents,
             'upcomingEvents' => $upcomingEvents,
+            'trend' => $trend,
+            'attendance' => array_map('intval', $attendance),
         ];
     }
 
