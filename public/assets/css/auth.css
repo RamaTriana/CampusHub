@@ -1,17 +1,17 @@
 /* Login and register: same dusk identity as the landing page. */
 :root {
-  --malam: #13203a;
-  --laut: #0e7c7b;
-  --laut-2: #0a5f5e;
-  --canang: #f2a900;
-  --kamboja: #f7f8f5;
-  --ink: #0f1b2d;
-  --ink-soft: #46546a;
-  --line: #d5dbd6;
-  --danger: #b42318;
-  --ok: #0a7a4b;
-  --display: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif;
-  --body: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --malam: var(--ch-primary);
+  --laut: var(--ch-secondary);
+  --laut-2: #00504a;
+  --canang: var(--ch-secondary-container);
+  --kamboja: var(--ch-surface);
+  --ink: var(--ch-text);
+  --ink-soft: var(--ch-text-soft);
+  --line: var(--ch-outline);
+  --danger: var(--ch-error);
+  --ok: var(--ch-secondary);
+  --display: var(--ch-font);
+  --body: var(--ch-font);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -40,7 +40,7 @@ body.au {
   flex-direction: column;
   padding: 2.5rem clamp(1.5rem, 4vw, 3.5rem);
   color: var(--kamboja);
-  background: linear-gradient(180deg, #13203a 0%, #3b3f63 62%, #e59a5b 100%);
+  background: linear-gradient(180deg, #00236f 0%, #264191 55%, #8fc6f2 100%);
 }
 
 .au-brand {
@@ -122,7 +122,7 @@ body.au {
   min-height: 48px;
   padding: 0 .95rem;
   border: 1.5px solid var(--line);
-  border-radius: 12px;
+  border-radius: 8px;
   background: #fff;
   color: var(--ink);
   font: 500 1rem/1 var(--body);
@@ -152,14 +152,14 @@ body.au {
   min-height: 50px;
   margin-top: .4rem;
   border: 0;
-  border-radius: 999px;
-  background: var(--malam);
+  border-radius: 8px;
+  background: var(--ch-secondary);
   color: var(--kamboja);
   font: 700 1rem/1 var(--body);
   cursor: pointer;
   transition: background .15s ease;
 }
-.au-submit:hover { background: #22345a; }
+.au-submit:hover { background: #00564f; }
 .au-submit:disabled { opacity: .7; cursor: progress; }
 
 .au-switch { margin: 1.5rem 0 0; font-size: .95rem; }
@@ -173,3 +173,9 @@ body.au {
   .au-skyline { height: 60%; }
   .au-grid { grid-template-columns: 1fr; }
 }
+
+/* Side panel: daytime campus illustration under a navy wash for legibility. */
+.au-side { background: #8fc6f2; }
+.au-side .au-skyline { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center bottom; }
+.au-side::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(0, 35, 111, .95) 0%, rgba(0, 35, 111, .75) 35%, rgba(0, 35, 111, 0) 65%); }
+.au-side > :not(.au-skyline) { position: relative; z-index: 2; }

@@ -1412,7 +1412,7 @@ foreach ([
     if ($dashboardRole === ROLE_STUDENT) {
         $assert(
             str_contains($roleDashboardHtml, '/public/assets/css/dashboard-portals.css')
-                && str_contains($roleDashboardHtml, 'class="ch-sidebar')
+                && str_contains($roleDashboardHtml, 'class="ch-studentbar')
                 && str_contains($roleDashboardHtml, 'Pendaftaran terbaru')
                 && str_contains($roleDashboardHtml, $honestState),
             'Mahasiswa dashboard renders shared CampusHub navigation and database-backed event activity'

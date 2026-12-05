@@ -35,6 +35,7 @@ final class StudentController extends Controller
             'stats' => $data['stats'],
             'events' => $data['events'],
             'registrations' => $data['registrations'],
+            'categories' => $data['categories'] ?? [],
         ]);
     }
 

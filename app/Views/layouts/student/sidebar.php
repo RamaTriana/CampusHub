@@ -28,28 +28,36 @@ $studentMenu = [
 ];
 ?>
 
-<aside class="ch-sidebar" id="ch-sidebar" aria-label="Navigasi mahasiswa">
-    <a class="ch-brand" href="/student/dashboard" aria-label="CampusHub, dashboard mahasiswa">
-        <img src="/public/assets/images/logo.png" alt="" width="44" height="44">
-        <span><strong>CampusHub</strong><small>Portal mahasiswa</small></span>
-    </a>
-    <p class="ch-nav-label">MENU MAHASISWA</p>
-    <nav class="ch-nav" aria-label="Menu mahasiswa">
-        <?php foreach ($studentMenu as $section => [$href, $label, $icon]) : ?>
-            <a class="ch-nav-link<?= $activeStudentSection === $section ? ' is-active' : '' ?>"
-                href="<?= \CampusHub\Core\View::escape($href) ?>" <?= $activeStudentSection === $section ? 'aria-current="page"' : '' ?>>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><?= $icon ?></svg>
-                <span><?= \CampusHub\Core\View::escape($label) ?></span>
-            </a>
+<?php
+$photoFile = basename(is_string($photo ?? null) ? $photo : 'default.png');
+$photoUrl = in_array($photoFile, ['default.png', 'default-avatar.png'], true)
+    || !is_file(dirname(__DIR__, 4) . '/assets/uploads/profile/' . $photoFile)
+    ? '/public/assets/images/image.png'
+    : '/assets/uploads/profile/' . rawurlencode($photoFile);
+$studentNav = array_diff_key($studentMenu, ['profile' => true, 'certificates' => true]);
+?>
+<!-- Students get a top navigation bar instead of a sidebar (Figma: student portal). -->
+<header class="ch-studentbar">
+    <a class="ch-studentbar-brand" href="/student/dashboard" aria-label="CampusHub, dashboard mahasiswa">CampusHub</a>
+    <form class="ch-topbar-search" action="/student/events" method="get" role="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+        <label class="ch-visually-hidden" for="ch-student-q">Cari event</label>
+        <input id="ch-student-q" type="search" name="q" placeholder="Cari event..." autocomplete="off">
+    </form>
+    <button class="ch-studentbar-toggle" type="button" aria-expanded="false" aria-controls="ch-student-nav" data-nav-toggle>Menu</button>
+    <nav class="ch-studentbar-nav" id="ch-student-nav" aria-label="Menu mahasiswa">
+        <?php foreach ($studentNav as $section => [$href, $label, $icon]) : ?>
+            <a class="<?= $activeStudentSection === $section ? 'is-active' : '' ?>"
+               href="<?= \CampusHub\Core\View::escape($href) ?>" <?= $activeStudentSection === $section ? 'aria-current="page"' : '' ?>><?= \CampusHub\Core\View::escape($label) ?></a>
         <?php endforeach; ?>
+        <a class="ch-studentbar-logout" href="/logout.php">Keluar</a>
     </nav>
-    <div class="ch-sidebar-bottom">
-        <p>Akun aktif</p>
-        <strong><?= \CampusHub\Core\View::escape($studentName) ?></strong>
-        <span>Mahasiswa</span>
-        <a class="ch-logout-link" href="/logout.php">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M21 3v18"></path></svg>
-            Keluar
-        </a>
-    </div>
-</aside>
+    <a class="ch-studentbar-certs<?= $activeStudentSection === 'certificates' ? ' is-active' : '' ?>" href="/student/certificates">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M8 20h8M12 16v4"></path></svg>
+        Sertifikat Saya
+    </a>
+    <a class="ch-studentbar-user" href="/student/profile" aria-label="Profil <?= \CampusHub\Core\View::escape($studentName) ?>">
+        <span><strong><?= \CampusHub\Core\View::escape($studentName) ?></strong><small>Portal Mahasiswa</small></span>
+        <img src="<?= \CampusHub\Core\View::escape($photoUrl) ?>" alt="" width="40" height="40">
+    </a>
+</header>

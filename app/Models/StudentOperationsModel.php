@@ -42,8 +42,9 @@ final class StudentOperationsModel
                 'certificates' => (int) ($summary['certificates'] ?? 0),
                 'upcoming' => (int) ($summary['upcoming'] ?? 0),
             ],
-            'events' => $this->events($studentId, ['available_only' => true], 6, 0)['items'],
-            'registrations' => $this->myRegistrations($studentId, 6),
+            'events' => $this->events($studentId, ['available_only' => true], 4, 0)['items'],
+            'registrations' => $this->myRegistrations($studentId, 5),
+            'categories' => $this->categoryOptions(),
         ];
     }
 

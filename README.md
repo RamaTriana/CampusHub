@@ -35,7 +35,7 @@ Browser ─▶ .htaccess ─▶ public/index.php ─▶ app/bootstrap.php ─▶
 
 - **Routing**: `routes/web.php` maps 80 routes (GET/POST) to controller methods, each with its middleware list.
 - **Security**: CSRF tokens on every POST, role-based access per route, prepared statements only, escaped output, a strict Content-Security-Policy (no inline scripts), `nosniff`/`DENY` framing headers, session ID rotation on login and a 2-hour idle timeout, login throttling (5 failures per account and IP in 15 minutes) with a constant-time check against username guessing, `.htaccess` blocking internal folders, and script execution blocked in every upload folder.
-- **Front end**: no build step. The landing page is a Three.js r170 scene (vendored in `public/assets/vendor/three`, MIT) loaded as a native ES module; fonts (Plus Jakarta Sans, Bricolage Grotesque, OFL) are self-hosted. Nothing is fetched from Google or a JS CDN, so it runs offline on Laragon.
+- **Front end**: no build step. The landing page is a Three.js r170 scene (vendored in `public/assets/vendor/three`, MIT) loaded as a native ES module; the Inter font (OFL) is self-hosted; colours and layouts follow the CampusHub Figma file (navy #00236f, teal #006a61). Nothing is fetched from Google or a JS CDN, so it runs offline on Laragon.
 
 ### Folder structure
 
@@ -103,7 +103,7 @@ Every push and pull request runs [GitHub Actions](.github/workflows/ci.yml):
 - Certificates uploaded manually before verification existed have no verification code.
 - Generated certificates use a fixed CampusHub layout; per-event templates are not supported yet.
 - Older commits still contain a database password and some uploaded files from before the security clean-up. That password must not be used anywhere (rotate it).
-- The 3D campus is a stylised, procedural illustration (Saraswati statue, library, main building, candi bentar gate), not an accurate model of the real buildings.
+- The 3D campus is a stylised, procedural diorama based on photos of PNB (cream buildings with red Balinese roofs, Saraswati on the swan, the letter sign), not a measured model of the real campus.
 - The landing page needs WebGL; without it (or if the script fails) a static SVG illustration is shown instead.
 - Font Awesome is still loaded from cdnjs on a few admin pages; replacing those icons with inline SVG would remove the last external request.
 
