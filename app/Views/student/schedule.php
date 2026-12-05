@@ -2,7 +2,7 @@
 
 $pageTitle = 'Jadwal Saya | ' . APP_NAME;
 $pageCSS = ['dashboard-portals.css'];
-require dirname(__DIR__, 3) . '/includes/student/layout-start.php';
+require dirname(__DIR__, 3) . '/app/Views/layouts/student/layout-start.php';
 $renderSchedule = static function (array $items): void { ?>
     <div class="table-container"><table class="table">
         <thead><tr><th>Event</th><th>Waktu</th><th>Lokasi</th><th>Organisasi</th><th>Status kehadiran</th></tr></thead>
@@ -43,4 +43,4 @@ $renderSchedule = static function (array $items): void { ?>
         <?php endif; ?>
     </section>
 </section>
-<?php require dirname(__DIR__, 3) . '/includes/student/layout-end.php'; ?>
+<?php require dirname(__DIR__, 3) . '/app/Views/layouts/student/layout-end.php'; ?>

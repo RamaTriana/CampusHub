@@ -2,7 +2,7 @@
 
 $pageTitle = 'Peserta Event | ' . APP_NAME;
 $pageCSS = ['dashboard-portals.css'];
-require dirname(__DIR__, 3) . '/includes/committee/layout-start.php';
+require dirname(__DIR__, 3) . '/app/Views/layouts/committee/layout-start.php';
 ?>
 <section class="ch-content ch-admin-page">
     <div class="page-header"><div><h1>Peserta</h1><p><?= (int) $total ?> pendaftaran pada event yang ditugaskan kepada Anda.</p></div><a class="btn btn-primary" href="/committee/participants/export<?= $exportQuery !== '' ? '?' . \CampusHub\Core\View::escape($exportQuery) : '' ?>">Export CSV</a></div>
@@ -33,4 +33,4 @@ require dirname(__DIR__, 3) . '/includes/committee/layout-start.php';
         </nav>
     <?php endif; ?>
 </section>
-<?php require dirname(__DIR__, 3) . '/includes/committee/layout-end.php'; ?>
+<?php require dirname(__DIR__, 3) . '/app/Views/layouts/committee/layout-end.php'; ?>

@@ -2,7 +2,7 @@
 
 $pageTitle = 'Dashboard Admin | ' . APP_NAME;
 $pageCSS = ['dashboard-portals.css'];
-require dirname(__DIR__, 3) . '/includes/head.php';
+require dirname(__DIR__, 3) . '/app/Views/layouts/head.php';
 $adminName = is_string($userName ?? null) && trim($userName) !== '' ? trim($userName) : 'Admin';
 $role = is_string($role ?? null) && trim($role) !== '' ? trim($role) : ROLE_ADMIN;
 $activeAdminSection = 'dashboard';
@@ -12,10 +12,10 @@ $activeAdminSection = 'dashboard';
 <a class="ch-skip-link" href="#main-content">Lewati ke konten utama</a>
 
 <div class="ch-admin-shell">
-    <?php require dirname(__DIR__, 3) . '/includes/admin/sidebar.php'; ?>
+    <?php require dirname(__DIR__, 3) . '/app/Views/layouts/admin/sidebar.php'; ?>
 
     <main class="ch-main" id="main-content">
-        <?php require dirname(__DIR__, 3) . '/includes/admin/topbar.php'; ?>
+        <?php require dirname(__DIR__, 3) . '/app/Views/layouts/admin/topbar.php'; ?>
 
         <div class="ch-content">
             <section class="ch-welcome">
@@ -211,7 +211,7 @@ $activeAdminSection = 'dashboard';
             </section>
 
         </div>
-        <?php require dirname(__DIR__, 3) . '/includes/admin/footer.php'; ?>
+        <?php require dirname(__DIR__, 3) . '/app/Views/layouts/admin/footer.php'; ?>
     </main>
 </div>
 </body>

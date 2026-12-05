@@ -2,7 +2,7 @@
 
 $pageTitle = 'Event Saya | ' . APP_NAME;
 $pageCSS = ['dashboard-portals.css'];
-require dirname(__DIR__, 3) . '/includes/committee/layout-start.php';
+require dirname(__DIR__, 3) . '/app/Views/layouts/committee/layout-start.php';
 ?>
 <section class="ch-content ch-admin-page">
     <div class="page-header"><div><h1>Event Saya</h1><p><?= (int) $total ?> event yang ditugaskan kepada akun panitia ini. Keanggotaan organisasi saja tidak memberikan akses ke semua event.</p></div></div>
@@ -37,4 +37,4 @@ require dirname(__DIR__, 3) . '/includes/committee/layout-start.php';
         </nav>
     <?php endif; ?>
 </section>
-<?php require dirname(__DIR__, 3) . '/includes/committee/layout-end.php'; ?>
+<?php require dirname(__DIR__, 3) . '/app/Views/layouts/committee/layout-end.php'; ?>

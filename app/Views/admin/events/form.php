@@ -12,7 +12,7 @@ if (in_array($posterFilename, ['.', '..'], true)) {
 $categories = $references['categories'] ?? [];
 $organizations = $references['organizations'] ?? [];
 $committees = $references['committees'] ?? [];
-require dirname(__DIR__, 4) . '/includes/admin/layout-start.php';
+require dirname(__DIR__, 4) . '/app/Views/layouts/admin/layout-start.php';
 ?>
 
         <section class="ch-content ch-admin-page">
@@ -201,4 +201,4 @@ require dirname(__DIR__, 4) . '/includes/admin/layout-start.php';
             </div>
         </section>
 
-<?php require dirname(__DIR__, 4) . '/includes/admin/layout-end.php'; ?>
+<?php require dirname(__DIR__, 4) . '/app/Views/layouts/admin/layout-end.php'; ?>

@@ -3,7 +3,7 @@
 </div>
 
 <?php
-$pageJS = ['admin.js', 'sidebar.js'];
+$pageJS = ['sidebar.js'];
 require dirname(__DIR__) . '/scripts.php';
 ?>
 </body>

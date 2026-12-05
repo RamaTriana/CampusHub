@@ -2,7 +2,7 @@
 
 $pageTitle = 'Detail Event | ' . APP_NAME;
 $pageCSS = ['dashboard-portals.css'];
-require dirname(__DIR__, 3) . '/includes/committee/layout-start.php';
+require dirname(__DIR__, 3) . '/app/Views/layouts/committee/layout-start.php';
 $poster = basename((string) ($event['poster'] ?? ''));
 $posterPath = dirname(__DIR__, 3) . '/assets/uploads/poster/' . $poster;
 $showPoster = $poster !== '' && is_file($posterPath)
@@ -30,4 +30,4 @@ $showPoster = $poster !== '' && is_file($posterPath)
         </div>
     </div>
 </section>
-<?php require dirname(__DIR__, 3) . '/includes/committee/layout-end.php'; ?>
+<?php require dirname(__DIR__, 3) . '/app/Views/layouts/committee/layout-end.php'; ?>

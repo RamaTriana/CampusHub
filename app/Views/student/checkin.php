@@ -2,7 +2,7 @@
 
 $pageTitle = 'Check-in Event | ' . APP_NAME;
 $pageCSS = ['dashboard-portals.css'];
-require dirname(__DIR__, 3) . '/includes/student/layout-start.php';
+require dirname(__DIR__, 3) . '/app/Views/layouts/student/layout-start.php';
 ?>
 <section class="ch-content ch-admin-page">
     <div class="page-header"><div><h1>Check-in Event</h1><p>Masukkan kode 6 karakter yang ditampilkan panitia di lokasi event. Kode hanya berlaku beberapa menit.</p></div></div>
@@ -18,4 +18,4 @@ require dirname(__DIR__, 3) . '/includes/student/layout-start.php';
     </form>
     <p class="ch-checkin-help">Hanya untuk event yang pendaftarannya sudah disetujui. Kode berisi huruf dan angka tanpa 0, O, 1, atau I.</p>
 </section>
-<?php require dirname(__DIR__, 3) . '/includes/student/layout-end.php'; ?>
+<?php require dirname(__DIR__, 3) . '/app/Views/layouts/student/layout-end.php'; ?>

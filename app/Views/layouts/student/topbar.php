@@ -4,7 +4,7 @@ require_once dirname(__DIR__) . '/guard.php';
 
 $studentName = is_string($userName ?? null) && trim($userName) !== '' ? trim($userName) : 'Mahasiswa';
 $photoFile = basename(is_string($photo ?? null) ? $photo : 'default.png');
-$profilePath = dirname(__DIR__, 2) . '/assets/uploads/profile/' . $photoFile;
+$profilePath = dirname(__DIR__, 4) . '/assets/uploads/profile/' . $photoFile;
 $photoUrl = in_array($photoFile, ['default.png', 'default-avatar.png'], true)
     || !is_file($profilePath)
     ? '/public/assets/images/image.png'

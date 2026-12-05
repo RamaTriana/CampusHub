@@ -2,7 +2,7 @@
 
 $pageTitle = 'Dashboard Mahasiswa | ' . APP_NAME;
 $pageCSS = ['dashboard-portals.css'];
-require dirname(__DIR__, 3) . '/includes/student/layout-start.php';
+require dirname(__DIR__, 3) . '/app/Views/layouts/student/layout-start.php';
 $studentName = is_string($userName ?? null) && trim($userName) !== '' ? trim($userName) : 'Mahasiswa';
 $stats = is_array($stats ?? null) ? $stats : ['registrations' => 0, 'certificates' => 0, 'upcoming' => 0];
 $events = is_array($events ?? null) ? $events : [];
@@ -75,4 +75,4 @@ $registrations = is_array($registrations ?? null) ? $registrations : [];
         </table></div>
     </section>
 </section>
-<?php require dirname(__DIR__, 3) . '/includes/student/layout-end.php'; ?>
+<?php require dirname(__DIR__, 3) . '/app/Views/layouts/student/layout-end.php'; ?>

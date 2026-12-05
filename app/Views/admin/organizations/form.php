@@ -8,7 +8,7 @@ $organizationId = is_array($organization)
 $logoFilename = is_array($organization) && is_string($organization['logo'] ?? null)
     ? basename($organization['logo'])
     : '';
-require dirname(__DIR__, 4) . '/includes/admin/layout-start.php';
+require dirname(__DIR__, 4) . '/app/Views/layouts/admin/layout-start.php';
 ?>
 
         <section class="ch-content ch-admin-page">
@@ -86,4 +86,4 @@ require dirname(__DIR__, 4) . '/includes/admin/layout-start.php';
             </div>
         </section>
 
-<?php require dirname(__DIR__, 4) . '/includes/admin/layout-end.php'; ?>
+<?php require dirname(__DIR__, 4) . '/app/Views/layouts/admin/layout-end.php'; ?>

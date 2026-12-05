@@ -3,7 +3,7 @@
 $pageTitle = 'Dashboard Panitia | ' . APP_NAME;
 $pageCSS = ['dashboard-portals.css'];
 $activeCommitteeSection = 'dashboard';
-require dirname(__DIR__, 3) . '/includes/committee/layout-start.php';
+require dirname(__DIR__, 3) . '/app/Views/layouts/committee/layout-start.php';
 $committeeName = is_string($userName ?? null) && trim($userName) !== '' ? trim($userName) : 'Panitia';
 $stats = is_array($stats ?? null) ? $stats : [
     'events' => 0,
@@ -231,4 +231,4 @@ $documentation = is_array($documentation ?? null) ? $documentation : [];
                 <p>Ringkasan dan progres di atas dihitung hanya dari event yang ditugaskan kepada akun panitia ini.</p>
             </div>
         </div>
-<?php require dirname(__DIR__, 3) . '/includes/committee/layout-end.php'; ?>
+<?php require dirname(__DIR__, 3) . '/app/Views/layouts/committee/layout-end.php'; ?>

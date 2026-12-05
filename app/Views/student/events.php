@@ -2,7 +2,7 @@
 
 $pageTitle = 'Jelajahi Event | ' . APP_NAME;
 $pageCSS = ['dashboard-portals.css'];
-require dirname(__DIR__, 3) . '/includes/student/layout-start.php';
+require dirname(__DIR__, 3) . '/app/Views/layouts/student/layout-start.php';
 $exportQuery = http_build_query(array_filter($filters, static fn (string $value): bool => $value !== ''));
 ?>
 <section class="ch-content ch-admin-page">
@@ -42,4 +42,4 @@ $exportQuery = http_build_query(array_filter($filters, static fn (string $value)
         </nav>
     <?php endif; ?>
 </section>
-<?php require dirname(__DIR__, 3) . '/includes/student/layout-end.php'; ?>
+<?php require dirname(__DIR__, 3) . '/app/Views/layouts/student/layout-end.php'; ?>

@@ -2,7 +2,7 @@
 
 $pageTitle = 'Kehadiran | ' . APP_NAME;
 $pageCSS = ['dashboard-portals.css'];
-require dirname(__DIR__, 3) . '/includes/committee/layout-start.php';
+require dirname(__DIR__, 3) . '/app/Views/layouts/committee/layout-start.php';
 $summaryTotal = ['approved' => 0, 'present' => 0, 'absent' => 0];
 foreach ($summary as $eventSummary) {
     foreach ($summaryTotal as $key => $value) {
@@ -81,4 +81,4 @@ foreach ($summary as $eventSummary) {
         </nav>
     <?php endif; ?>
 </section>
-<?php require dirname(__DIR__, 3) . '/includes/committee/layout-end.php'; ?>
+<?php require dirname(__DIR__, 3) . '/app/Views/layouts/committee/layout-end.php'; ?>

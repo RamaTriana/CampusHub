@@ -1185,7 +1185,7 @@ $assert(
         && str_contains($committeeDashboard->body(), '/public/assets/css/dashboard-portals.css'),
     'committee dashboard renders scoped operations, shared navigation, and database-backed summary'
 );
-$committeeSidebar = file_get_contents(dirname(__DIR__) . '/includes/committee/sidebar.php');
+$committeeSidebar = file_get_contents(dirname(__DIR__) . '/app/Views/layouts/committee/sidebar.php');
 $committeeRoutes = file_get_contents(dirname(__DIR__) . '/routes/web.php');
 $committeeOperationsModel = file_get_contents(dirname(__DIR__) . '/app/Models/CommitteeOperationsModel.php');
 $assert(
@@ -1465,7 +1465,7 @@ foreach ($dashboardRoleRoutes as $role => $path) {
     );
 }
 
-$studentSidebar = file_get_contents(dirname(__DIR__) . '/includes/student/sidebar.php');
+$studentSidebar = file_get_contents(dirname(__DIR__) . '/app/Views/layouts/student/sidebar.php');
 $studentRoutes = file_get_contents(dirname(__DIR__) . '/routes/web.php');
 $studentOperationsModel = file_get_contents(dirname(__DIR__) . '/app/Models/StudentOperationsModel.php');
 $assert(
@@ -1532,7 +1532,7 @@ $assert(
     !str_contains($adminDashboardHtml, 'href="#"'),
     'admin dashboard contains no placeholder navigation links'
 );
-$adminSidebar = file_get_contents(dirname(__DIR__) . '/includes/admin/sidebar.php');
+$adminSidebar = file_get_contents(dirname(__DIR__) . '/app/Views/layouts/admin/sidebar.php');
 $assert(
     is_string($adminSidebar)
         && str_contains($adminSidebar, 'href="/admin/event/"')
@@ -1549,9 +1549,9 @@ $assert(
         && is_file($projectRoot . '/public/assets/images/logo.png')
         && is_file($projectRoot . '/public/index.php')
         && !is_file($projectRoot . '/admin/dashboard.php')
-        && is_file($projectRoot . '/admin/event/index.php')
-        && is_file($projectRoot . '/admin/kategori/index.php')
-        && is_file($projectRoot . '/admin/organisasi/index.php')
+        && !is_dir($projectRoot . '/admin')
+        && !is_dir($projectRoot . '/includes')
+        && is_file($projectRoot . '/app/Views/layouts/head.php')
         && !is_dir($projectRoot . '/student')
         && !is_dir($projectRoot . '/committee')
         && !is_dir($projectRoot . '/configs')
@@ -1559,7 +1559,7 @@ $assert(
         && !is_dir($projectRoot . '/assets/js')
         && !is_dir($projectRoot . '/assets/img')
         && is_dir($projectRoot . '/assets/uploads'),
-    'public entry point and assets are canonical while role adapters and uploads retain intended locations'
+    'public entry point, layouts and assets are canonical; legacy adapter folders are gone'
 );
 $publicEntrypoint = file_get_contents($projectRoot . '/public/index.php');
 $rootEntrypoint = file_get_contents($projectRoot . '/index.php');
@@ -1573,22 +1573,9 @@ $assert(
         && !str_contains($rootEntrypoint, '/app/bootstrap.php'),
     'public/index.php is the MVC front controller and root index is only a compatibility entry point'
 );
-$legacyAdminAdapters = [
-    'admin/event/index.php',
-    'admin/kategori/index.php',
-    'admin/organisasi/index.php',
-];
-$adaptersUsePublicEntryPoint = true;
-foreach ($legacyAdminAdapters as $legacyAdminAdapter) {
-    $adapter = file_get_contents($projectRoot . '/' . $legacyAdminAdapter);
-    if (!is_string($adapter) || !str_contains($adapter, '/public/index.php')) {
-        $adaptersUsePublicEntryPoint = false;
-        break;
-    }
-}
 $assert(
-    $adaptersUsePublicEntryPoint,
-    'remaining Admin adapters forward directly to the MVC public entry point'
+    !is_file($projectRoot . '/config/session.php') && !is_file($projectRoot . '/public/assets/js/app.js'),
+    'dead files (legacy session bootstrap, empty scripts) are removed'
 );
 $adminLayoutViews = [
     'app/Views/admin/categories/index.php',
@@ -1602,19 +1589,19 @@ $usesSharedAdminLayout = true;
 foreach ($adminLayoutViews as $adminLayoutView) {
     $template = file_get_contents($projectRoot . '/' . $adminLayoutView);
     if (!is_string($template)
-        || !str_contains($template, '/includes/admin/layout-start.php')
-        || !str_contains($template, '/includes/admin/layout-end.php')) {
+        || !str_contains($template, '/app/Views/layouts/admin/layout-start.php')
+        || !str_contains($template, '/app/Views/layouts/admin/layout-end.php')) {
         $usesSharedAdminLayout = false;
         break;
     }
 }
 $assert($usesSharedAdminLayout, 'Admin CRUD views use one shared shell layout');
 $adminDashboardTemplate = file_get_contents($projectRoot . '/app/Views/dashboard/admin.php');
-$adminLayoutStart = file_get_contents($projectRoot . '/includes/admin/layout-start.php');
+$adminLayoutStart = file_get_contents($projectRoot . '/app/Views/layouts/admin/layout-start.php');
 $adminDashboardUsesSharedChrome = is_string($adminDashboardTemplate)
-    && str_contains($adminDashboardTemplate, '/includes/admin/sidebar.php')
-    && str_contains($adminDashboardTemplate, '/includes/admin/topbar.php')
-    && str_contains($adminDashboardTemplate, '/includes/admin/footer.php');
+    && str_contains($adminDashboardTemplate, '/app/Views/layouts/admin/sidebar.php')
+    && str_contains($adminDashboardTemplate, '/app/Views/layouts/admin/topbar.php')
+    && str_contains($adminDashboardTemplate, '/app/Views/layouts/admin/footer.php');
 $adminCrudUsesDashboardTheme = is_string($adminLayoutStart)
     && str_contains($adminLayoutStart, 'ch-dashboard ch-dashboard--admin')
     && str_contains($adminLayoutStart, 'dashboard-portals.css');

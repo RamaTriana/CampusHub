@@ -2,7 +2,7 @@
 
 /**
  * Header portal mahasiswa (dipakai dashboard & detail event)
- * Lokasi: includes/student/header.php
+ * Lokasi: app/Views/layouts/student/header.php
  * Variabel: $studentName, $studentAvatar (opsional), $headerVariant ('home' | 'detail')
  */
 $headerVariant = $headerVariant ?? 'home';
