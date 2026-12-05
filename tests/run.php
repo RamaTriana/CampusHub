@@ -62,6 +62,34 @@ $makeRouter = static function (): Router {
 
 $handler = [RouterTestController::class, 'ok'];
 
+// --- Seeder helpers (issue #6) ---
+require_once __DIR__ . '/../scripts/seed-lib.php';
+$seedArgs = campushub_seed_parse_args(['seed.php', '--demo', '--bogus']);
+$assert(
+    $seedArgs['demo'] === true && $seedArgs['help'] === false && $seedArgs['unknown'] === ['--bogus'],
+    'seeder parses --demo and reports unknown options'
+);
+$assert(
+    campushub_seed_validate_admin(['username' => 'admin', 'email' => 'admin@kampus.test', 'password' => 'long-enough-pass']) === [],
+    'seeder accepts a valid first admin'
+);
+$assert(
+    count(campushub_seed_validate_admin(['username' => 'a b', 'email' => 'not-an-email', 'password' => 'short'])) === 3,
+    'seeder rejects bad username, email and a password under 12 characters'
+);
+$assert(
+    !campushub_seed_demo_allowed('production') && !campushub_seed_demo_allowed(' Prod ') && campushub_seed_demo_allowed('local'),
+    'seeder refuses demo data in production'
+);
+$demoDataset = campushub_seed_demo_dataset(new DateTimeImmutable('2026-12-10'));
+$assert(
+    $demoDataset['events'][0]['tanggal'] === '2026-12-03'
+        && $demoDataset['events'][0]['status'] === 'Selesai'
+        && $demoDataset['events'][2]['tanggal'] === '2026-12-24'
+        && count($demoDataset['students']) === 5,
+    'demo dataset has one past event and upcoming events relative to today'
+);
+
 // --- Environment configuration (issue #1) ---
 require_once __DIR__ . '/../config/env.php';
 $parsedEnv = campushub_parse_env(implode("\n", [
@@ -1737,7 +1765,7 @@ $assert(
     'Admin documentation and certificate pagination preserve active filters'
 );
 
-$expectedTests = 179;
+$expectedTests = 184;
 echo sprintf("\n%d/%d tests passed.\n", $passed, $expectedTests);
 $exitCode = $failed === 0 && $passed === $expectedTests ? 0 : 1;
 ob_end_flush();
