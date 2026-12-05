@@ -62,6 +62,62 @@ $makeRouter = static function (): Router {
 
 $handler = [RouterTestController::class, 'ok'];
 
+// --- Environment configuration (issue #1) ---
+require_once __DIR__ . '/../config/env.php';
+$parsedEnv = campushub_parse_env(implode("\n", [
+    '# comment line',
+    '',
+    'DB_HOST=db',
+    'export DB_PORT=3307',
+    'DB_PASSWORD="p@ss # not a comment"',
+    "DB_NAME='campushub_test'",
+    'APP_URL=http://localhost:8080 # inline note',
+    'lowercase=ignored',
+    'NO_SEPARATOR',
+]));
+$assert(
+    $parsedEnv === [
+        'DB_HOST' => 'db',
+        'DB_PORT' => '3307',
+        'DB_PASSWORD' => 'p@ss # not a comment',
+        'DB_NAME' => 'campushub_test',
+        'APP_URL' => 'http://localhost:8080',
+    ],
+    'env parser handles comments, export, quotes and inline comments'
+);
+
+$envFile = tempnam(sys_get_temp_dir(), 'campushub-env-');
+file_put_contents($envFile, "CAMPUSHUB_TEST_KEEP=from-file\nCAMPUSHUB_TEST_NEW=from-file\n");
+putenv('CAMPUSHUB_TEST_KEEP=from-real-env');
+putenv('CAMPUSHUB_TEST_NEW');
+campushub_load_env($envFile);
+$assert(
+    env('CAMPUSHUB_TEST_KEEP') === 'from-real-env' && env('CAMPUSHUB_TEST_NEW') === 'from-file',
+    'env loader never overrides variables that already exist'
+);
+putenv('CAMPUSHUB_TEST_KEEP');
+putenv('CAMPUSHUB_TEST_NEW');
+unlink($envFile);
+
+$previousDbUser = getenv('DB_USER');
+putenv('DB_USER=');
+require_once __DIR__ . '/../config/database.php';
+$previousErrorLog = ini_set('error_log', '/dev/null');
+try {
+    new \Database();
+    $assert(false, 'database refuses to connect without DB_USER');
+} catch (RuntimeException $exception) {
+    $assert($exception->getMessage() === 'Database connection failed.', 'database refuses to connect without DB_USER');
+} finally {
+    ini_set('error_log', (string) $previousErrorLog);
+    putenv($previousDbUser === false ? 'DB_USER' : 'DB_USER=' . $previousDbUser);
+}
+$assert(
+    !str_contains((string) file_get_contents(__DIR__ . '/../config/database.php'), 'private $password'),
+    'database credentials are not hardcoded in config/database.php'
+);
+
+
 try {
     $request = new Request('GET', '/mvc//ready/?source=test');
     $assert($request->path() === '/mvc/ready', 'normalizes duplicate/trailing slashes and query string');
@@ -1681,7 +1737,7 @@ $assert(
     'Admin documentation and certificate pagination preserve active filters'
 );
 
-$expectedTests = 175;
+$expectedTests = 179;
 echo sprintf("\n%d/%d tests passed.\n", $passed, $expectedTests);
 $exitCode = $failed === 0 && $passed === $expectedTests ? 0 : 1;
 ob_end_flush();

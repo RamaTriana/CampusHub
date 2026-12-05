@@ -6,6 +6,8 @@
  * ==========================================
  */
 
+require_once __DIR__ . '/env.php';
+
 date_default_timezone_set('Asia/Makassar');
 
 /*
@@ -17,7 +19,8 @@ date_default_timezone_set('Asia/Makassar');
 define('APP_NAME', 'CampusHub');
 define('APP_VERSION', '1.0.0');
 
-define('BASE_URL', 'http://campushub.test');
+define('APP_ENV', env('APP_ENV', 'production'));
+define('BASE_URL', env('APP_URL', 'http://campushub.test'));
 
 /*
 |--------------------------------------------------------------------------
