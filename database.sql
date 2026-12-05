@@ -1,4 +1,11 @@
-CREATE DATABASE campushub;
+-- CampusHub database schema (MySQL 8 / MariaDB 10.4+).
+-- Loaded by: docker compose (first start), CI, or manually:
+--   mysql -u root -p < database.sql
+-- Example queries live in docs/sql/reference-queries.sql.
+
+CREATE DATABASE IF NOT EXISTS campushub
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_unicode_ci;
 USE campushub;
 
 CREATE TABLE organisasi (
@@ -155,61 +162,3 @@ CREATE TABLE dokumentasi (
     ON UPDATE CASCADE
     ON DELETE CASCADE
 );
-
-SELECT
-    e.id_event,
-    e.judul,
-    e.tanggal,
-    e.lokasi,
-    e.kuota,
-
-    -- jumlah peserta yang sudah disetujui
-    COUNT(CASE WHEN p.status = 'Disetujui' THEN 1 END) AS kuota_terpakai,
-
-    -- sisa kuota
-    e.kuota - COUNT(CASE WHEN p.status = 'Disetujui' THEN 1 END) AS kuota_tersisa
-
-FROM event e
-LEFT JOIN pendaftaran p
-       ON e.id_event = p.id_event
-GROUP BY
-    e.id_event,
-    e.judul,
-    e.tanggal,
-    e.lokasi,
-    e.kuota
-ORDER BY e.tanggal ASC;
-
-SELECT
-    e.*,
-    COUNT(CASE WHEN p.status = 'Disetujui' THEN 1 END) AS kuota_terpakai,
-    e.kuota - COUNT(CASE WHEN p.status = 'Disetujui' THEN 1 END) AS kuota_tersisa
-FROM event e
-LEFT JOIN pendaftaran p
-       ON e.id_event = p.id_event
-WHERE e.id_event = 1
-GROUP BY e.id_event;
-
-SELECT
-    e.id_event,
-    e.kuota,
-    COUNT(CASE WHEN p.status = 'Disetujui' THEN 1 END) AS terpakai
-FROM event e
-LEFT JOIN pendaftaran p
-       ON e.id_event = p.id_event
-WHERE e.id_event = ?
-GROUP BY e.id_event;
-
-SELECT
-    e.id_event,
-    e.judul,
-    e.kuota - COUNT(CASE WHEN p.status = 'Disetujui' THEN 1 END) AS kuota_tersisa,
-    CASE
-        WHEN e.kuota - COUNT(CASE WHEN p.status = 'Disetujui' THEN 1 END) <= 0
-            THEN 'Penuh'
-        ELSE 'Tersedia'
-    END AS status_kuota
-FROM event e
-LEFT JOIN pendaftaran p
-       ON e.id_event = p.id_event
-GROUP BY e.id_event, e.judul, e.kuota;
