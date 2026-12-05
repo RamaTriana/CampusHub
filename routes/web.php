@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use CampusHub\Controllers\HomeController;
+use CampusHub\Controllers\ProposalController;
 use CampusHub\Controllers\AuthController;
 use CampusHub\Controllers\CertificateController;
 use CampusHub\Controllers\AdminController;
@@ -87,6 +88,7 @@ return static function (Router $router): void {
     $router->post('/committee/documentation/delete', [CommitteeController::class, 'deleteDocumentation'], $committeeWriteMiddleware);
     $router->get('/committee/certificates', [CommitteeController::class, 'certificates'], $committeeMiddleware);
     $router->post('/committee/certificates/issue', [CommitteeController::class, 'issueCertificate'], $committeeWriteMiddleware);
+    $router->post('/committee/certificates/template', [CommitteeController::class, 'uploadCertificateTemplate'], $committeeWriteMiddleware);
     $router->post('/committee/certificates/generate', [CommitteeController::class, 'generateCertificates'], $committeeWriteMiddleware);
     $router->get('/committee/profile', [CommitteeController::class, 'profile'], $committeeMiddleware);
     $router->post('/committee/profile', [CommitteeController::class, 'updateProfile'], $committeeWriteMiddleware);
@@ -126,6 +128,18 @@ return static function (Router $router): void {
         'auth',
         ['role', ROLE_ADMIN, ROLE_COMMITTEE, ROLE_STUDENT],
     ]);
+
+    // Event proposals (panitia propose, admin approves) and SKKM rules.
+    $proposalCommittee = ['auth', ['role', ROLE_COMMITTEE]];
+    $proposalAdmin = ['auth', ['role', ROLE_ADMIN]];
+    $router->get('/committee/proposals', [ProposalController::class, 'index'], $proposalCommittee);
+    $router->get('/committee/proposals/form', [ProposalController::class, 'form'], $proposalCommittee);
+    $router->post('/committee/proposals/save', [ProposalController::class, 'save'], [...$proposalCommittee, 'csrf']);
+    $router->get('/admin/proposals', [ProposalController::class, 'board'], $proposalAdmin);
+    $router->get('/admin/proposals/detail', [ProposalController::class, 'detail'], $proposalAdmin);
+    $router->post('/admin/proposals/decide', [ProposalController::class, 'decide'], [...$proposalAdmin, 'csrf']);
+    $router->get('/admin/skkm', [ProposalController::class, 'rules'], $proposalAdmin);
+    $router->post('/admin/skkm', [ProposalController::class, 'saveRules'], [...$proposalAdmin, 'csrf']);
 
     // Public: anyone holding a certificate code can check it (issue #10).
     $router->get('/verify', [VerificationController::class, 'show']);

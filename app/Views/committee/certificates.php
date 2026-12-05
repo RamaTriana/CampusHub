@@ -13,8 +13,18 @@ require dirname(__DIR__, 3) . '/app/Views/layouts/committee/layout-start.php';
         <form class="ch-checkin-open" method="post" action="/committee/certificates/generate">
             <?= \CampusHub\Core\View::csrfField() ?>
             <label>Event<select class="form-control" name="id_event" required><option value="">Pilih event</option><?php foreach ($events as $event) : ?><option value="<?= (int) $event['id_event'] ?>" <?= (string) $event['id_event'] === $filters['event'] ? 'selected' : '' ?>><?= \CampusHub\Core\View::escape($event['judul']) ?></option><?php endforeach; ?></select></label>
-            <label>Poin SKKM<input class="form-control" type="number" name="skkm_points" min="0" max="999999.99" step="0.01" value="0" required></label>
+            <label>Poin SKKM<input class="form-control" type="number" name="skkm_points" min="0" max="999999.99" step="0.01" placeholder="Otomatis dari aturan SKKM"></label>
             <button class="btn btn-primary" type="submit">Terbitkan untuk semua peserta hadir</button>
+        </form>
+        <p class="ch-panel-sub">Kosongkan poin agar memakai poin yang disetujui admin untuk event itu (berdasarkan kategori dan tingkat).</p>
+    </section>
+    <section class="ch-checkin-panel" aria-labelledby="template-heading">
+        <h2 id="template-heading">Desain sertifikat organisasi</h2>
+        <p>Unggah desain sertifikat organisasimu (JPG mendatar, lebar minimal 1200 px). Nama, judul event, poin SKKM, dan kode verifikasi akan dicetak di atasnya. Sisakan area tengah yang polos.</p>
+        <form class="ch-checkin-open" method="post" action="/committee/certificates/template" enctype="multipart/form-data">
+            <?= \CampusHub\Core\View::csrfField() ?>
+            <label>File template<input class="form-control" type="file" name="template" accept=".jpg,.jpeg,image/jpeg" required></label>
+            <button class="btn btn-outline" type="submit">Simpan template</button>
         </form>
     </section>
     <form class="ch-admin-filters" method="get">

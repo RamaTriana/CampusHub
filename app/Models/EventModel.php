@@ -56,7 +56,7 @@ final class EventModel
              FROM event e
              INNER JOIN organisasi o ON o.id_organisasi = e.id_organisasi
              INNER JOIN kategori_event k ON k.id_kategori = e.id_kategori
-             WHERE e.status = \'Publish\' AND e.tanggal >= ?
+             WHERE e.status IN (\'Publish\', \'Berlangsung\') AND e.tanggal >= ?
              ORDER BY e.tanggal ASC, e.jam ASC, e.id_event ASC
              LIMIT ?',
             [$today, $limit]
@@ -74,7 +74,7 @@ final class EventModel
             array_push($values, $term, $term, $term, $term, $term);
         }
 
-        if (in_array($filters['status'] ?? '', ['Draft', 'Publish', 'Selesai', 'Dibatalkan'], true)) {
+        if (in_array($filters['status'] ?? '', EVENT_STATUSES, true)) {
             $conditions[] = 'e.status = ?';
             $values[] = $filters['status'];
         }

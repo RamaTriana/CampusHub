@@ -27,7 +27,7 @@ final class CommitteeOperationsModel
             $term = '%' . $search . '%';
             array_push($values, $term, $term, $term);
         }
-        if (in_array($filters['status'] ?? '', ['Draft', 'Publish', 'Selesai', 'Dibatalkan'], true)) {
+        if (in_array($filters['status'] ?? '', EVENT_STATUSES, true)) {
             $conditions[] = 'e.status = ?';
             $values[] = $filters['status'];
         }
@@ -83,6 +83,24 @@ final class CommitteeOperationsModel
         )->fetch_assoc();
 
         return is_array($event) ? $event : null;
+    }
+
+    public function setCertificateTemplate(int $organizationId, string $filename): void
+    {
+        $old = PreparedQuery::execute(
+            $this->connection,
+            'SELECT template_sertifikat FROM organisasi WHERE id_organisasi = ?',
+            [$organizationId]
+        )->fetch_assoc();
+        PreparedQuery::execute(
+            $this->connection,
+            'UPDATE organisasi SET template_sertifikat = ? WHERE id_organisasi = ?',
+            [$filename, $organizationId]
+        );
+        $previous = basename((string) ($old['template_sertifikat'] ?? ''));
+        if ($previous !== '' && $previous !== $filename && str_starts_with($previous, 'template-')) {
+            @unlink(dirname(__DIR__, 2) . '/assets/uploads/sertifikat/' . $previous);
+        }
     }
 
     public function eventOptions(int $committeeId): array

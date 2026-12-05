@@ -24,3 +24,14 @@
         toggle.textContent = open ? 'Tutup' : 'Menu';
     });
 })();
+
+// <input type="checkbox" data-toggle-target="id"> shows/hides a related field.
+(() => {
+    document.querySelectorAll('[data-toggle-target]').forEach((box) => {
+        const target = document.getElementById(box.dataset.toggleTarget);
+        if (!target) return;
+        const sync = () => { target.hidden = !box.checked; };
+        box.addEventListener('change', sync);
+        sync();
+    });
+})();

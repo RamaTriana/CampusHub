@@ -468,7 +468,7 @@ final class CommitteeController extends Controller
         if (
             $committeeId === null
             || $registrationId === null
-            || preg_match('/\A\d{1,6}(?:\.\d{1,2})?\z/', $points) !== 1
+            || ($points !== '' && preg_match('/\A\d{1,6}(?:\.\d{1,2})?\z/', $points) !== 1)
             || (float) $points > 999999.99
             || $file['error'] !== null
         ) {
@@ -510,6 +510,45 @@ final class CommitteeController extends Controller
         Flash::set('Success', 'Sertifikat dan poin SKKM berhasil diterbitkan.');
 
         return Response::redirect('/committee/certificates');
+    }
+
+    /** Upload the organisation's own certificate artwork (JPEG, landscape). */
+    public function uploadCertificateTemplate(Request $request): Response
+    {
+        $back = '/committee/certificates';
+        $organizationId = filter_var($request->session('organisasi'), FILTER_VALIDATE_INT);
+        if (!is_int($organizationId) || $organizationId < 1) {
+            Flash::set('Danger', 'Akun panitia belum terhubung ke organisasi.');
+            return Response::redirect($back);
+        }
+        $file = $request->file('template');
+        $path = is_array($file) ? (string) ($file['tmp_name'] ?? '') : '';
+        if (!is_array($file) || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file($path)) {
+            Flash::set('Danger', 'Pilih file template JPG.');
+            return Response::redirect($back);
+        }
+        $info = @getimagesize($path);
+        if ((int) ($file['size'] ?? 0) > 3 * 1024 * 1024 || !is_array($info) || $info[2] !== IMAGETYPE_JPEG || $info[0] < 1200 || $info[0] <= $info[1]) {
+            Flash::set('Danger', 'Template harus JPG mendatar (lebar minimal 1200 px), maksimal 3 MB.');
+            return Response::redirect($back);
+        }
+        $name = 'template-' . $organizationId . '-' . bin2hex(random_bytes(6)) . '.jpg';
+        $target = dirname(__DIR__, 2) . '/assets/uploads/sertifikat/' . $name;
+        if (!move_uploaded_file($path, $target)) {
+            Flash::set('Danger', 'Template gagal disimpan.');
+            return Response::redirect($back);
+        }
+        try {
+            (new CommitteeOperationsModel())->setCertificateTemplate($organizationId, $name);
+        } catch (mysqli_sql_exception | RuntimeException $exception) {
+            @unlink($target);
+            $this->logDatabaseFailure($exception);
+            Flash::set('Danger', 'Template gagal disimpan.');
+            return Response::redirect($back);
+        }
+        Flash::set('Success', 'Template sertifikat organisasi disimpan. Sertifikat berikutnya memakai desain ini.');
+
+        return Response::redirect($back);
     }
 
     public function generateCertificates(Request $request): Response

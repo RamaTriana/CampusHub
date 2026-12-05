@@ -94,3 +94,14 @@ define('STATUS_REJECTED', 'Ditolak');
 
 define('ATTENDANCE_PRESENT', 'Hadir');
 define('ATTENDANCE_ABSENT', 'Tidak Hadir');
+
+/*
+|--------------------------------------------------------------------------
+| STATUS & TINGKAT EVENT
+|--------------------------------------------------------------------------
+| Draft -> Diajukan (proposal panitia) -> Publish | Ditolak
+| Publish -> Berlangsung (hari H) -> Selesai; Dibatalkan at any time.
+*/
+
+define('EVENT_STATUSES', ['Draft', 'Diajukan', 'Ditolak', 'Publish', 'Berlangsung', 'Selesai', 'Dibatalkan']);
+define('EVENT_LEVELS', ['Internal', 'Jurusan', 'Kampus', 'Regional', 'Nasional', 'Internasional']);

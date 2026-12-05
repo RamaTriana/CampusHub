@@ -8,6 +8,8 @@ $currentPath = is_string($currentPath) ? $currentPath : '/';
 $activeAdminSection = is_string($activeAdminSection ?? null)
     ? $activeAdminSection
     : match (true) {
+        str_starts_with($currentPath, '/admin/proposals') => 'proposals',
+        str_starts_with($currentPath, '/admin/skkm') => 'skkm',
         str_starts_with($currentPath, '/admin/event') => 'event',
         str_starts_with($currentPath, '/admin/kategori') => 'kategori',
         str_starts_with($currentPath, '/admin/organisasi') => 'organisasi',
@@ -45,6 +47,16 @@ $activeAdminSection = is_string($activeAdminSection ?? null)
                 <path d="M16 3v4M8 3v4M3 10h18"></path>
             </svg>
             <span>Event</span>
+        </a>
+        <a class="ch-nav-link<?= $activeAdminSection === 'proposals' ? ' is-active' : '' ?>"
+            href="/admin/proposals" <?= $activeAdminSection === 'proposals' ? ' aria-current="page"' : '' ?>>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><path d="M14 3v6h6M9 15l2 2 4-4"></path></svg>
+            <span>Proposal</span>
+        </a>
+        <a class="ch-nav-link<?= $activeAdminSection === 'skkm' ? ' is-active' : '' ?>"
+            href="/admin/skkm" <?= $activeAdminSection === 'skkm' ? ' aria-current="page"' : '' ?>>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="6"></circle><path d="m8.2 13.8-1.2 9 5-3 5 3-1.2-9M10 8h4"></path></svg>
+            <span>Aturan SKKM</span>
         </a>
         <a class="ch-nav-link<?= $activeAdminSection === 'kategori' ? ' is-active' : '' ?>"
             href="/admin/kategori/" <?= $activeAdminSection === 'kategori' ? ' aria-current="page"' : '' ?>>

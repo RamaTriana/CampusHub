@@ -19,6 +19,7 @@ final class StudentOperationsModel
 
     public function dashboard(int $studentId): array
     {
+        EventStatus::sync($this->connection);
         $summary = PreparedQuery::execute(
             $this->connection,
             'SELECT
@@ -137,7 +138,7 @@ final class StudentOperationsModel
              INNER JOIN kategori_event c ON c.id_kategori = e.id_kategori
              LEFT JOIN pendaftaran approved ON approved.id_event = e.id_event
              LEFT JOIN pendaftaran own ON own.id_event = e.id_event AND own.id_user = ?
-             WHERE e.id_event = ? AND e.status = \'Publish\'
+             WHERE e.id_event = ? AND e.status IN (\'Publish\', \'Berlangsung\', \'Selesai\')
              GROUP BY e.id_event, e.judul, e.deskripsi, e.poster, e.tanggal,
                       e.jam, e.lokasi, e.kuota, o.nama_organisasi, o.logo,
                       c.nama_kategori, own.id_pendaftaran, own.status, own.tanggal_daftar',
@@ -468,7 +469,7 @@ final class StudentOperationsModel
             'SELECT e.id_event, e.judul, e.tanggal, e.jam, e.lokasi, e.status, e.poster, k.nama_kategori
              FROM event e
              INNER JOIN kategori_event k ON k.id_kategori = e.id_kategori
-             WHERE e.id_organisasi = ? AND e.status IN (\'Publish\', \'Selesai\')
+             WHERE e.id_organisasi = ? AND e.status IN (\'Publish\', \'Berlangsung\', \'Selesai\')
              ORDER BY e.tanggal DESC
              LIMIT 24',
             [$organizationId]
@@ -483,7 +484,7 @@ final class StudentOperationsModel
             'SELECT d.id_dokumentasi, d.foto, d.keterangan, d.created_at, e.judul
              FROM dokumentasi d
              INNER JOIN event e ON e.id_event = d.id_event
-             WHERE e.id_organisasi = ? AND e.status IN (\'Publish\', \'Selesai\')
+             WHERE e.id_organisasi = ? AND e.status IN (\'Publish\', \'Berlangsung\', \'Selesai\')
              ORDER BY d.created_at DESC
              LIMIT 24',
             [$organizationId]

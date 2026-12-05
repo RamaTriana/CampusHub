@@ -32,7 +32,9 @@ final class CertificateModel
     {
         $event = PreparedQuery::execute(
             $this->connection,
-            'SELECT e.judul FROM event e WHERE e.id_event = ? AND e.id_panitia = ?',
+            'SELECT e.judul, e.skkm_peserta, o.template_sertifikat FROM event e
+             LEFT JOIN organisasi o ON o.id_organisasi = e.id_organisasi
+             WHERE e.id_event = ? AND e.id_panitia = ?',
             [$eventId, $committeeId]
         )->fetch_assoc();
         if (!is_array($event)) {
@@ -57,7 +59,18 @@ final class CertificateModel
         )->fetch_all(MYSQLI_ASSOC);
 
         $files = new CommitteeCertificateFile();
-        $points = number_format((float) $skkmPoints, 2, ',', '.');
+        // Each organisation may provide its own certificate artwork (JPEG).
+        $background = null;
+        $template = basename((string) ($event['template_sertifikat'] ?? ''));
+        $templatePath = dirname(__DIR__, 2) . '/assets/uploads/sertifikat/' . $template;
+        if ($template !== '' && preg_match('/\Atemplate-[a-z0-9-]+\.jpg\z/', $template) === 1 && is_file($templatePath)) {
+            $background = (string) file_get_contents($templatePath);
+        }
+        // Empty = use the points approved for this event (SKKM rules).
+        if ($skkmPoints === '') {
+            $skkmPoints = (string) ($event['skkm_peserta'] ?? '0');
+        }
+        $points = rtrim(rtrim(number_format((float) $skkmPoints, 2, ',', '.'), '0'), ',');
         $issued = 0;
 
         foreach ($participants as $participant) {
@@ -71,6 +84,7 @@ final class CertificateModel
                     'skkm' => $points,
                     'kode' => $code,
                     'verify_url' => rtrim($verifyBaseUrl, '/') . '/verify?kode=' . $code,
+                    'background' => $background,
                 ]));
 
                 try {

@@ -49,13 +49,19 @@ final class CertificatePdf
     {
         $centre = self::WIDTH / 2;
         $ops = [];
+        $image = self::jpegInfo($data['background'] ?? null);
 
-        // Frame and accent bar.
-        $ops[] = '0.11 0.20 0.45 RG 2.5 w 24 24 794 547 re S';
-        $ops[] = '0.80 0.65 0.25 RG 1 w 34 34 774 527 re S';
-        $ops[] = '0.11 0.20 0.45 rg 34 520 774 41 re f';
+        if ($image !== null) {
+            // Organisation template: full-page artwork, our text on top.
+            $ops[] = sprintf('q %.2F 0 0 %.2F 0 0 cm /Im1 Do Q', self::WIDTH, self::HEIGHT);
+        } else {
+            // Default CampusHub frame and accent bar.
+            $ops[] = '0.11 0.20 0.45 RG 2.5 w 24 24 794 547 re S';
+            $ops[] = '0.80 0.65 0.25 RG 1 w 34 34 774 527 re S';
+            $ops[] = '0.11 0.20 0.45 rg 34 520 774 41 re f';
+            $ops[] = self::text('CAMPUSHUB', $centre, 535, 14, true, [1, 1, 1], 'center');
+        }
 
-        $ops[] = self::text('CAMPUSHUB', $centre, 535, 14, true, [1, 1, 1], 'center');
         $ops[] = self::text('SERTIFIKAT', $centre, 455, 40, true, [0.11, 0.20, 0.45], 'center');
         $ops[] = self::text('Diberikan kepada', $centre, 412, 14, false, [0.2, 0.2, 0.2], 'center');
 
@@ -79,7 +85,26 @@ final class CertificatePdf
         $ops[] = self::text('Cek keaslian: ' . $data['verify_url'], 60, 62, 9, false, [0.3, 0.3, 0.3], 'left');
         $ops[] = self::text('Diterbitkan secara digital oleh CampusHub', 782, 62, 9, false, [0.3, 0.3, 0.3], 'right');
 
-        return self::document(implode("\n", $ops), 'Sertifikat - ' . $data['nama']);
+        return self::document(implode("\n", $ops), 'Sertifikat - ' . $data['nama'], $image);
+    }
+
+    /** @return array{bytes: string, width: int, height: int, space: string}|null */
+    private static function jpegInfo(?string $bytes): ?array
+    {
+        if ($bytes === null || $bytes === '') {
+            return null;
+        }
+        $info = @getimagesizefromstring($bytes);
+        if (!is_array($info) || ($info[2] ?? null) !== IMAGETYPE_JPEG) {
+            return null;
+        }
+        $space = match ((int) ($info['channels'] ?? 3)) {
+            1 => '/DeviceGray',
+            4 => '/DeviceCMYK',
+            default => '/DeviceRGB',
+        };
+
+        return ['bytes' => $bytes, 'width' => (int) $info[0], 'height' => (int) $info[1], 'space' => $space];
     }
 
     /** Width of $text in points. */
@@ -175,22 +200,33 @@ final class CertificatePdf
         );
     }
 
-    private static function document(string $content, string $title): string
+    private static function document(string $content, string $title, ?array $image = null): string
     {
         $titleLiteral = strtr(self::encode($title), ['\\' => '\\\\', '(' => '\\(', ')' => '\\)']);
         $objects = [
             '<< /Type /Catalog /Pages 2 0 R >>',
             '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
             sprintf(
-                '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %d %d] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>',
+                '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %d %d] /Resources << /Font << /F1 4 0 R /F2 5 0 R >>%s >> /Contents 6 0 R >>',
                 (int) self::WIDTH,
-                (int) self::HEIGHT
+                (int) self::HEIGHT,
+                $image !== null ? ' /XObject << /Im1 8 0 R >>' : ''
             ),
             '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
             '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>',
             "<< /Length " . strlen($content) . " >>\nstream\n" . $content . "\nendstream",
             '<< /Title (' . $titleLiteral . ') /Producer (CampusHub) >>',
         ];
+        if ($image !== null) {
+            $objects[] = sprintf(
+                "<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace %s /BitsPerComponent 8 /Filter /DCTDecode /Length %d >>\nstream\n%s\nendstream",
+                $image['width'],
+                $image['height'],
+                $image['space'],
+                strlen($image['bytes']),
+                $image['bytes']
+            );
+        }
 
         $pdf = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n";
         $offsets = [];

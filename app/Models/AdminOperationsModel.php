@@ -20,6 +20,7 @@ final class AdminOperationsModel
 
     public function dashboard(): array
     {
+        EventStatus::sync($this->connection);
         $summary = $this->connection->query(
             'SELECT
                 (SELECT COUNT(*) FROM event) AS events,
@@ -550,7 +551,7 @@ final class AdminOperationsModel
         $values = [];
         $status = $filters['status'] ?? '';
 
-        if (in_array($status, ['Draft', 'Publish', 'Selesai', 'Dibatalkan'], true)) {
+        if (in_array($status, EVENT_STATUSES, true)) {
             $conditions[] = 'e.status = ?';
             $values[] = $status;
         }

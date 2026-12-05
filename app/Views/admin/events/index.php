@@ -36,7 +36,7 @@ $queryString = http_build_query(array_filter($filters, static fn (string $value)
                 <label>Status
                     <select class="form-control" name="status">
                         <option value="">Semua status</option>
-                        <?php foreach (['Draft', 'Publish', 'Selesai', 'Dibatalkan'] as $status) : ?>
+                        <?php foreach (EVENT_STATUSES as $status) : ?>
                             <option value="<?= $status ?>" <?= $filters['status'] === $status ? 'selected' : '' ?>><?= $status ?></option>
                         <?php endforeach; ?>
                     </select>
