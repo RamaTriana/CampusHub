@@ -24,8 +24,8 @@ The core flow: **organization → event → registration → check-in → certif
 
 | Role | What they can do |
 | --- | --- |
-| Admin | Command-centre dashboard (KPIs, 6-month event trend, attendance rate, most wanted events, organisation activity), users and account status, organisations and logos, categories, all events (Draft / Publish / Selesai / Dibatalkan), participants, documentation, certificates, reports and CSV export |
-| Panitia | Dashboard of assigned events, approve or reject registrations (quota re-checked), attendance, self check-in sessions with a 6-letter code **and a QR code**, documentation upload, one-click verifiable PDF certificates, participant export |
+| Admin | Proposal desk (approve or return panitia proposals, 14-day venue sheet with clash detection), SKKM rule matrix per category and level, command-centre dashboard (KPIs, 6-month event trend, attendance rate, most wanted events, organisation activity), users and account status, organisations and logos, categories, all events (Draft / Publish / Selesai / Dibatalkan), participants, documentation, certificates, reports and CSV export |
+| Panitia | Write event proposals (venue, date, level, funding from campus, rundown), track them through Diajukan → Disetujui → Berlangsung → Selesai, earn SKKM as panitia, upload the organisation's own certificate artwork, dashboard of assigned events, approve or reject registrations (quota re-checked), attendance, self check-in sessions with a 6-letter code **and a QR code**, documentation upload, one-click verifiable PDF certificates, participant export |
 | Mahasiswa | Search hero and category chips, event list and detail, registration and cancellation, organisation directory with each organisation's events and photo gallery, attendance history, check-in by code or QR scan, schedule, certificates with public verification |
 
 ## Architecture
@@ -86,6 +86,8 @@ Open http://localhost:8080 and log in as `admin`, or as a demo user (`demo.panit
 2. Copy `.env.example` to `.env` and fill in `DB_USER`, `DB_PASSWORD`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`.
 3. Point a virtual host (for example `campushub.test`) at the project root; `mod_rewrite` must be enabled.
 4. Create the first admin: `php scripts/seed.php` (add `--demo` for sample data).
+5. Existing database? Run `php scripts/migrate.php` (applies only what is missing).
+6. Want a full showcase? `php scripts/seed-showcase.php` loads PNB organisations with logos, 8 venues, SKKM rules, 12 events with posters, proposals waiting for review, registrations, attendance, PDF certificates and documentation photos. Accounts: `panitia.hmjti`, `panitia.pnbit`, `panitia.pingpong`, `panitia.ptc`, `panitia.bem`, `panitia.foto`, `mhs01` … `mhs28` (password = `SEED_DEMO_PASSWORD`).
 
 ## Tests
 

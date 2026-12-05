@@ -163,7 +163,7 @@ body.lp {
 }
 
 /* Events (Figma student card) --------------------------------------------- */
-.lp-events { position: relative; z-index: 4; padding: 5rem 0 3rem; background: var(--ch-surface); }
+.lp-events { position: relative; z-index: 4; padding: 3rem 0 3rem; background: var(--ch-surface); }
 .lp-section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: 1.75rem; }
 .lp-section-head h2, .lp-roles h2 { color: var(--ch-primary); font-size: clamp(1.7rem, 3vw, 2.2rem); font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
 .lp-section-head p { margin-top: .3rem; color: var(--ch-text-soft); font-size: .95rem; }

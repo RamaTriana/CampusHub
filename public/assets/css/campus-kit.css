@@ -351,3 +351,4 @@
 .ch-field--pair > label { min-width: 0; }
 .ch-venue-grid { width: max-content; }
 .ch-venue-grid td, .ch-venue-grid thead th:not(:first-child) { width: 64px; min-width: 64px; }
+[hidden] { display: none !important; }
