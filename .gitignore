@@ -1,0 +1,18 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+
+# User uploads are personal data: never commit them.
+# Keep only the per-folder .htaccess files that block script execution.
+assets/uploads/**
+!assets/uploads/*/
+!assets/uploads/*/.htaccess
+
+# Logs, dependencies, OS and editor files
+*.log
+/vendor/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
