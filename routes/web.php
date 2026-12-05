@@ -78,6 +78,7 @@ return static function (Router $router): void {
     $router->get('/committee/participants', [CommitteeController::class, 'participants'], $committeeMiddleware);
     $router->get('/committee/participants/export', [CommitteeController::class, 'exportParticipants'], $committeeMiddleware);
     $router->get('/committee/attendance', [CommitteeController::class, 'attendance'], $committeeMiddleware);
+    $router->post('/committee/participants/status', [CommitteeController::class, 'updateRegistration'], $committeeWriteMiddleware);
     $router->post('/committee/attendance/update', [CommitteeController::class, 'updateAttendance'], $committeeWriteMiddleware);
     $router->post('/committee/checkin/open', [CommitteeController::class, 'openCheckin'], $committeeWriteMiddleware);
     $router->post('/committee/checkin/close', [CommitteeController::class, 'closeCheckin'], $committeeWriteMiddleware);
@@ -102,6 +103,9 @@ return static function (Router $router): void {
     $router->get('/student/schedule', [StudentController::class, 'schedule'], $studentMiddleware);
     $router->get('/student/checkin', [StudentController::class, 'checkinForm'], $studentMiddleware);
     $router->post('/student/checkin', [StudentController::class, 'checkin'], $studentWriteMiddleware);
+    $router->get('/student/organizations', [StudentController::class, 'organizations'], $studentMiddleware);
+    $router->get('/student/organizations/detail', [StudentController::class, 'organizationDetail'], $studentMiddleware);
+    $router->get('/student/attendance', [StudentController::class, 'attendance'], $studentMiddleware);
     $router->get('/student/certificates', [StudentController::class, 'certificates'], $studentMiddleware);
     $router->get('/student/profile', [StudentController::class, 'profile'], $studentMiddleware);
     $router->post('/student/profile', [StudentController::class, 'updateProfile'], $studentWriteMiddleware);

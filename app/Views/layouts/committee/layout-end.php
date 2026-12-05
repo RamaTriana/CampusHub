@@ -3,7 +3,7 @@
 </div>
 
 <?php
-$pageJS = ['ui.js', 'sidebar.js'];
+$pageJS = array_merge(['ui.js', 'sidebar.js'], is_array($extraJS ?? null) ? $extraJS : []);
 require dirname(__DIR__) . '/scripts.php';
 ?>
 </body>

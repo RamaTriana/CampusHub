@@ -74,7 +74,7 @@ final class EventModel
             array_push($values, $term, $term, $term, $term, $term);
         }
 
-        if (in_array($filters['status'] ?? '', ['Draft', 'Publish', 'Selesai'], true)) {
+        if (in_array($filters['status'] ?? '', ['Draft', 'Publish', 'Selesai', 'Dibatalkan'], true)) {
             $conditions[] = 'e.status = ?';
             $values[] = $filters['status'];
         }

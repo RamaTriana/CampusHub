@@ -432,6 +432,99 @@ final class StudentOperationsModel
         return $date !== false && $date->format('Y-m-d') === $value;
     }
 
+    /** Every organisation with its number of upcoming published events. */
+    public function organizations(): array
+    {
+        $rows = PreparedQuery::execute(
+            $this->connection,
+            'SELECT o.id_organisasi, o.nama_organisasi, o.logo, o.deskripsi,
+                    COUNT(e.id_event) AS upcoming
+             FROM organisasi o
+             LEFT JOIN event e ON e.id_organisasi = o.id_organisasi
+                  AND e.status = \'Publish\' AND e.tanggal >= ?
+             GROUP BY o.id_organisasi, o.nama_organisasi, o.logo, o.deskripsi
+             ORDER BY upcoming DESC, o.nama_organisasi',
+            [date('Y-m-d')]
+        )->fetch_all(MYSQLI_ASSOC);
+
+        return array_map(fn (array $row): array => $row + ['logo_url' => $this->uploadUrl('organisasi', (string) ($row['logo'] ?? ''))], $rows);
+    }
+
+    /** One organisation, its public events and its documentation gallery. */
+    public function organization(int $organizationId): ?array
+    {
+        $organization = PreparedQuery::execute(
+            $this->connection,
+            'SELECT id_organisasi, nama_organisasi, logo, deskripsi FROM organisasi WHERE id_organisasi = ?',
+            [$organizationId]
+        )->fetch_assoc();
+        if (!is_array($organization)) {
+            return null;
+        }
+        $organization['logo_url'] = $this->uploadUrl('organisasi', (string) ($organization['logo'] ?? ''));
+
+        $events = PreparedQuery::execute(
+            $this->connection,
+            'SELECT e.id_event, e.judul, e.tanggal, e.jam, e.lokasi, e.status, e.poster, k.nama_kategori
+             FROM event e
+             INNER JOIN kategori_event k ON k.id_kategori = e.id_kategori
+             WHERE e.id_organisasi = ? AND e.status IN (\'Publish\', \'Selesai\')
+             ORDER BY e.tanggal DESC
+             LIMIT 24',
+            [$organizationId]
+        )->fetch_all(MYSQLI_ASSOC);
+        foreach ($events as &$event) {
+            $event['poster_url'] = $this->posterUrl((string) ($event['poster'] ?? ''));
+        }
+        unset($event);
+
+        $gallery = PreparedQuery::execute(
+            $this->connection,
+            'SELECT d.id_dokumentasi, d.foto, d.keterangan, d.created_at, e.judul
+             FROM dokumentasi d
+             INNER JOIN event e ON e.id_event = d.id_event
+             WHERE e.id_organisasi = ? AND e.status IN (\'Publish\', \'Selesai\')
+             ORDER BY d.created_at DESC
+             LIMIT 24',
+            [$organizationId]
+        )->fetch_all(MYSQLI_ASSOC);
+        $gallery = array_values(array_filter(array_map(function (array $item): array {
+            $item['url'] = $this->uploadUrl('dokumentasi', (string) $item['foto']);
+            return $item;
+        }, $gallery), static fn (array $item): bool => $item['url'] !== null));
+
+        return ['organization' => $organization, 'events' => $events, 'gallery' => $gallery];
+    }
+
+    /** The student's approved registrations with their attendance record. */
+    public function attendanceHistory(int $studentId): array
+    {
+        return PreparedQuery::execute(
+            $this->connection,
+            'SELECT e.id_event, e.judul, e.tanggal, e.jam, e.lokasi, o.nama_organisasi,
+                    COALESCE(k.status_hadir, \'Belum dicatat\') AS status_hadir, k.waktu_checkin
+             FROM pendaftaran p
+             INNER JOIN event e ON e.id_event = p.id_event
+             INNER JOIN organisasi o ON o.id_organisasi = e.id_organisasi
+             LEFT JOIN kehadiran k ON k.id_pendaftaran = p.id_pendaftaran
+             WHERE p.id_user = ? AND p.status = ?
+             ORDER BY e.tanggal DESC, e.jam DESC',
+            [$studentId, STATUS_APPROVED]
+        )->fetch_all(MYSQLI_ASSOC);
+    }
+
+    private function uploadUrl(string $folder, string $file): ?string
+    {
+        $filename = basename($file);
+        if ($filename === ''
+            || preg_match('/\A[a-zA-Z0-9._-]+\.(?:jpg|jpeg|png|webp)\z/i', $filename) !== 1
+            || !is_file(dirname(__DIR__, 2) . '/assets/uploads/' . $folder . '/' . $filename)) {
+            return null;
+        }
+
+        return '/assets/uploads/' . $folder . '/' . rawurlencode($filename);
+    }
+
     private function posterUrl(string $poster): ?string
     {
         $filename = basename($poster);

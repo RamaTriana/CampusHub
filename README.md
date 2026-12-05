@@ -20,6 +20,14 @@ The core flow: **organization → event → registration → check-in → certif
 - **Self check-in:** the committee opens a session and gets a 6-character code (no 0/O/1/I) valid for 15 minutes; registered students enter it and are marked present. Wrong codes are rate limited (5 per 10 minutes).
 - **Certificates:** generated as PDF by CampusHub itself (no PDF library), each with a unique code such as `K7M2-QX9P-ZT4H`. The public verification page shows name, event and status, but never NIM or e-mail.
 
+## Features by role
+
+| Role | What they can do |
+| --- | --- |
+| Admin | Command-centre dashboard (KPIs, 6-month event trend, attendance rate, most wanted events, organisation activity), users and account status, organisations and logos, categories, all events (Draft / Publish / Selesai / Dibatalkan), participants, documentation, certificates, reports and CSV export |
+| Panitia | Dashboard of assigned events, approve or reject registrations (quota re-checked), attendance, self check-in sessions with a 6-letter code **and a QR code**, documentation upload, one-click verifiable PDF certificates, participant export |
+| Mahasiswa | Search hero and category chips, event list and detail, registration and cancellation, organisation directory with each organisation's events and photo gallery, attendance history, check-in by code or QR scan, schedule, certificates with public verification |
+
 ## Architecture
 
 ```
@@ -74,7 +82,7 @@ Open http://localhost:8080 and log in as `admin`, or as a demo user (`demo.panit
 
 ### With Laragon / XAMPP
 
-1. Import `database.sql` into MySQL. Upgrading an older database? Run the files in `docs/sql/migrations/` in order.
+1. Import `database.sql` into MySQL. Upgrading an older database? Run the files in `docs/sql/migrations/` in order (001 check-in, 002 certificate codes, 003 cancelled events).
 2. Copy `.env.example` to `.env` and fill in `DB_USER`, `DB_PASSWORD`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`.
 3. Point a virtual host (for example `campushub.test`) at the project root; `mod_rewrite` must be enabled.
 4. Create the first admin: `php scripts/seed.php` (add `--demo` for sample data).

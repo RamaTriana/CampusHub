@@ -9,7 +9,7 @@ require dirname(__DIR__, 3) . '/app/Views/layouts/committee/layout-start.php';
     <?php if (is_array($flash ?? null)) : ?><div class="alert alert-<?= \CampusHub\Core\View::escape(strtolower((string) ($flash['type'] ?? 'info'))) ?>"><?= nl2br(\CampusHub\Core\View::escape((string) ($flash['message'] ?? ''))) ?></div><?php endif; ?>
     <form class="ch-admin-filters" method="get">
         <label>Cari event<input class="form-control" type="search" name="q" value="<?= \CampusHub\Core\View::escape($filters['q']) ?>" placeholder="Judul, organisasi, lokasi"></label>
-        <label>Status<select class="form-control" name="status"><option value="">Semua status</option><?php foreach (['Draft', 'Publish', 'Selesai'] as $status) : ?><option value="<?= $status ?>" <?= $filters['status'] === $status ? 'selected' : '' ?>><?= $status ?></option><?php endforeach; ?></select></label>
+        <label>Status<select class="form-control" name="status"><option value="">Semua status</option><?php foreach (['Draft', 'Publish', 'Selesai', 'Dibatalkan'] as $status) : ?><option value="<?= $status ?>" <?= $filters['status'] === $status ? 'selected' : '' ?>><?= $status ?></option><?php endforeach; ?></select></label>
         <button class="btn btn-primary" type="submit">Terapkan</button><a class="btn btn-outline" href="/committee/events">Reset</a>
     </form>
     <div class="table-container"><table class="table">

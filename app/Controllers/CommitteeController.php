@@ -119,6 +119,7 @@ final class CommitteeController extends Controller
             'filters' => $filters,
             'events' => $events,
             'exportQuery' => http_build_query(array_filter($filters, static fn (string $value): bool => $value !== '')),
+            'flash' => Flash::pull(),
         ]);
     }
 
@@ -250,6 +251,37 @@ final class CommitteeController extends Controller
         Flash::set($closed ? 'Success' : 'Warning', $closed ? 'Sesi check-in ditutup.' : 'Tidak ada sesi check-in yang terbuka.');
 
         return Response::redirect('/committee/attendance?event=' . $eventId);
+    }
+
+    public function updateRegistration(Request $request): Response
+    {
+        $committeeId = $this->committeeId($request);
+        $registrationId = $this->positiveId($request->post('id_pendaftaran'));
+        $status = $this->queryString($request, 'status');
+        $back = '/committee/participants';
+        if ($committeeId === null || $registrationId === null) {
+            Flash::set('Danger', 'Data pendaftaran tidak valid.');
+            return Response::redirect($back);
+        }
+
+        try {
+            $result = (new CommitteeOperationsModel())->updateRegistrationStatus($committeeId, $registrationId, $status);
+        } catch (mysqli_sql_exception | RuntimeException $exception) {
+            $this->logDatabaseFailure($exception);
+            Flash::set('Danger', 'Status pendaftaran tidak dapat diperbarui.');
+            return Response::redirect($back);
+        }
+        $messages = [
+            'updated' => ['Success', 'Status pendaftaran diperbarui menjadi ' . $status . '.'],
+            'unchanged' => ['Warning', 'Pendaftaran sudah berstatus ' . $status . '.'],
+            'full' => ['Danger', 'Kuota event sudah penuh. Tolak atau batalkan peserta lain dulu.'],
+            'not_found' => ['Danger', 'Pendaftaran tidak ditemukan atau bukan event yang ditugaskan kepada Anda.'],
+            'invalid_status' => ['Danger', 'Status pendaftaran tidak valid.'],
+        ];
+        [$type, $message] = $messages[$result] ?? ['Danger', 'Status pendaftaran tidak dapat diperbarui.'];
+        Flash::set($type, $message);
+
+        return Response::redirect($back);
     }
 
     public function updateAttendance(Request $request): Response

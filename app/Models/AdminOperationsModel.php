@@ -77,10 +77,36 @@ final class AdminOperationsModel
                 (SELECT COUNT(*) FROM kehadiran WHERE status_hadir = \'Hadir\') AS present'
         )->fetch_assoc() ?: ['approved' => 0, 'present' => 0];
 
+        // Most wanted events and the most active organisations.
+        $topEvents = $this->connection->query(
+            'SELECT e.id_event, e.judul, e.kuota, o.nama_organisasi,
+                    COUNT(p.id_pendaftaran) AS pendaftar
+             FROM event e
+             INNER JOIN organisasi o ON o.id_organisasi = e.id_organisasi
+             LEFT JOIN pendaftaran p ON p.id_event = e.id_event
+             GROUP BY e.id_event, e.judul, e.kuota, o.nama_organisasi
+             HAVING pendaftar > 0
+             ORDER BY pendaftar DESC, e.tanggal DESC
+             LIMIT 5'
+        )->fetch_all(MYSQLI_ASSOC);
+        $organizationActivity = $this->connection->query(
+            'SELECT o.id_organisasi, o.nama_organisasi,
+                    COUNT(DISTINCT e.id_event) AS events,
+                    COUNT(p.id_pendaftaran) AS pendaftar
+             FROM organisasi o
+             LEFT JOIN event e ON e.id_organisasi = o.id_organisasi
+             LEFT JOIN pendaftaran p ON p.id_event = e.id_event
+             GROUP BY o.id_organisasi, o.nama_organisasi
+             ORDER BY events DESC, pendaftar DESC
+             LIMIT 5'
+        )->fetch_all(MYSQLI_ASSOC);
+
         return [
             'stats' => array_map('intval', $summary),
             'recentEvents' => $recentEvents,
             'upcomingEvents' => $upcomingEvents,
+            'topEvents' => $topEvents,
+            'organizationActivity' => $organizationActivity,
             'trend' => $trend,
             'attendance' => array_map('intval', $attendance),
         ];
@@ -524,7 +550,7 @@ final class AdminOperationsModel
         $values = [];
         $status = $filters['status'] ?? '';
 
-        if (in_array($status, ['Draft', 'Publish', 'Selesai'], true)) {
+        if (in_array($status, ['Draft', 'Publish', 'Selesai', 'Dibatalkan'], true)) {
             $conditions[] = 'e.status = ?';
             $values[] = $status;
         }

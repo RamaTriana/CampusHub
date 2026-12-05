@@ -61,7 +61,7 @@ CREATE TABLE event (
 
     kuota INT NOT NULL,
 
-    status ENUM('Draft','Publish','Selesai') DEFAULT 'Draft',
+    status ENUM('Draft','Publish','Selesai','Dibatalkan') DEFAULT 'Draft',
 
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 

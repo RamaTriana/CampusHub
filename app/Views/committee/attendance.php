@@ -28,6 +28,10 @@ foreach ($summary as $eventSummary) {
                     <strong class="ch-checkin-code" data-checkin-code="<?= \CampusHub\Core\View::escape($session['kode']) ?>"><?= \CampusHub\Core\View::escape($session['kode']) ?></strong>
                     <small>Berlaku sampai <?= \CampusHub\Core\View::escape(substr((string) $session['berlaku_sampai'], 11, 5)) ?></small>
                 </div>
+                <figure class="ch-qr">
+                    <div class="ch-qr-code" data-qr-code="<?= \CampusHub\Core\View::escape($session['kode']) ?>" role="img" aria-label="QR code check-in untuk kode <?= \CampusHub\Core\View::escape($session['kode']) ?>"></div>
+                    <figcaption>Pindai dengan kamera ponsel untuk langsung membuka halaman check-in.</figcaption>
+                </figure>
                 <form method="post" action="/committee/checkin/close">
                     <?= \CampusHub\Core\View::csrfField() ?>
                     <input type="hidden" name="id_event" value="<?= (int) $session['id_event'] ?>">
@@ -81,4 +85,5 @@ foreach ($summary as $eventSummary) {
         </nav>
     <?php endif; ?>
 </section>
-<?php require dirname(__DIR__, 3) . '/app/Views/layouts/committee/layout-end.php'; ?>
+<?php $extraJS = ['../vendor/qrcode/qrcode.js', 'checkin-qr.js'];
+require dirname(__DIR__, 3) . '/app/Views/layouts/committee/layout-end.php'; ?>

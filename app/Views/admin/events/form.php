@@ -161,7 +161,7 @@ require dirname(__DIR__, 4) . '/app/Views/layouts/admin/layout-start.php';
                         <label class="form-label" for="status">Status</label>
                         <?php $eventStatus = is_array($event) ? (string) ($event['status'] ?? 'Draft') : 'Draft'; ?>
                         <select class="form-control" id="status" name="status" required>
-                            <?php foreach (['Draft', 'Publish', 'Selesai'] as $status) : ?>
+                            <?php foreach (['Draft', 'Publish', 'Selesai', 'Dibatalkan'] as $status) : ?>
                                 <option value="<?= \CampusHub\Core\View::escape($status) ?>" <?= $eventStatus === $status ? 'selected' : '' ?>>
                                     <?= \CampusHub\Core\View::escape($status) ?>
                                 </option>

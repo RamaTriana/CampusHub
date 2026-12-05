@@ -1955,7 +1955,35 @@ $assert(
     'auth pages use correct autocomplete, no dead links, and client hints that match server rules'
 );
 
-$expectedTests = 202;
+// --- M3.2: feature coverage from the CampusHub spec ----------------------------
+$specRoutes = [];
+foreach ($checkinRouter->routes() as $route) {
+    $specRoutes[$route['method'] . ' ' . $route['path']] = $route['middleware'];
+}
+$assert(
+    in_array('csrf', $specRoutes['POST /committee/participants/status'] ?? [], true)
+        && in_array('role', $specRoutes['POST /committee/participants/status'] ?? [], true)
+        && in_array('role', $specRoutes['GET /student/organizations'] ?? [], true)
+        && in_array('role', $specRoutes['GET /student/organizations/detail'] ?? [], true)
+        && in_array('role', $specRoutes['GET /student/attendance'] ?? [], true),
+    'spec routes: registration approval (panitia), organisations and attendance history (mahasiswa) are protected'
+);
+$committeeModelSource = (string) file_get_contents(dirname(__DIR__) . '/app/Models/CommitteeOperationsModel.php');
+$assert(
+    str_contains($committeeModelSource, 'function updateRegistrationStatus')
+        && str_contains($committeeModelSource, "return 'full';")
+        && str_contains($committeeModelSource, 'e.id_panitia = ?'),
+    'registration approval is scoped to the panitia\'s own events and re-checks the quota'
+);
+$assert(
+    is_file(dirname(__DIR__) . '/public/assets/vendor/qrcode/qrcode.js')
+        && is_file(dirname(__DIR__) . '/public/assets/js/checkin-qr.js')
+        && str_contains((string) file_get_contents(dirname(__DIR__) . '/app/Views/committee/attendance.php'), 'data-qr-code')
+        && str_contains((string) file_get_contents(dirname(__DIR__) . '/docs/sql/migrations/003-event-cancelled-status.sql'), 'Dibatalkan'),
+    'check-in sessions show a scannable QR code and events can be cancelled'
+);
+
+$expectedTests = 205;
 echo sprintf("\n%d/%d tests passed.\n", $passed, $expectedTests);
 $exitCode = $failed === 0 && $passed === $expectedTests ? 0 : 1;
 ob_end_flush();
