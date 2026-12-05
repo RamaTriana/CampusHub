@@ -1268,11 +1268,11 @@ $studentOperationsSource = file_get_contents(dirname(__DIR__) . '/app/Models/Stu
 $assert(
     is_string($studentDashboardTemplate)
         && is_string($studentOperationsSource)
-        && str_contains($studentDashboardTemplate, 'ch-student-event-cards')
+        && str_contains($studentDashboardTemplate, 'ch-event-grid')
         && str_contains($studentDashboardTemplate, 'poster_url')
-        && str_contains($studentDashboardTemplate, 'deskripsi')
+        && str_contains($studentDashboardTemplate, 'remaining')
         && str_contains($studentOperationsSource, "'available_only' => true"),
-    'Student dashboard shows database-backed event posters/descriptions and only events with open slots'
+    'Student dashboard shows database-backed event posters, remaining seats and only events with open slots'
 );
 $committeeProtectedPaths = [
     '/committee/events',
