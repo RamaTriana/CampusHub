@@ -99,3 +99,56 @@ jobs:
 
       - name: Run tests
         run: php tests/run.php
+
+  docker:
+    name: Docker image and login end-to-end
+    runs-on: ubuntu-latest
+    env:
+      DB_ROOT_PASSWORD_DOCKER: ci-root-password
+      SEED_ADMIN_EMAIL: admin@ci.campushub.test
+      SEED_ADMIN_PASSWORD: ci-admin-password-123
+      SEED_DEMO_PASSWORD: ci-demo-password-123
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and start the stack
+        run: docker compose up -d --build --wait
+
+      - name: Seed inside the app container
+        run: docker compose exec -T app php scripts/seed.php --demo
+
+      - name: Login page is served
+        run: |
+          code=$(curl -s -o /tmp/login.html -w '%{http_code}' http://localhost:8080/login)
+          echo "GET /login -> $code"
+          test "$code" = "200"
+          grep -q "Login | CampusHub" /tmp/login.html
+
+      - name: Seeded admin can log in
+        run: |
+          token=$(curl -s -c /tmp/jar http://localhost:8080/login \
+            | grep -o 'name="_csrf_token" value="[^"]*"' | head -1 | sed 's/.*value="//; s/"$//')
+          test -n "$token"
+          location=$(curl -s -b /tmp/jar -c /tmp/jar -o /dev/null -w '%{redirect_url}' \
+            --data-urlencode "_csrf_token=$token" \
+            --data-urlencode "username=admin" \
+            --data-urlencode "password=$SEED_ADMIN_PASSWORD" \
+            http://localhost:8080/login)
+          echo "POST /login redirects to: $location"
+          echo "$location" | grep -q "/admin/dashboard"
+
+      - name: Internal paths are blocked from the web
+        run: |
+          for path in /database.sql /config/database.php /scripts/seed.php /.env /docs/sql/reference-queries.sql; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:8080$path")
+            echo "$path -> $code"
+            test "$code" = "403" -o "$code" = "404"
+          done
+
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+
+      - name: Stop the stack
+        if: always()
+        run: docker compose down -v
