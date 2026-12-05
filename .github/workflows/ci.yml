@@ -37,6 +37,8 @@ jobs:
           --health-interval=5s --health-timeout=5s --health-retries=20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -68,6 +70,26 @@ jobs:
           users=$(mysql -h 127.0.0.1 -uroot -proot -N -e "SELECT COUNT(*) FROM campushub.users")
           echo "users=$users"
           test "$users" -eq 7
+
+      - name: Migrations run on an up-to-date schema (no-op) and showcase data loads
+        env:
+          SEED_DEMO_PASSWORD: ci-demo-password-123
+        run: |
+          php scripts/migrate.php
+          php scripts/seed-showcase.php
+          php scripts/seed-showcase.php   # second run must change nothing
+          events=$(mysql -h 127.0.0.1 -uroot -proot -N -e "SELECT COUNT(*) FROM campushub.event WHERE poster LIKE 'showcase-%'")
+          certs=$(mysql -h 127.0.0.1 -uroot -proot -N -e "SELECT COUNT(*) FROM campushub.sertifikat WHERE file_sertifikat LIKE 'showcase-%'")
+          pending=$(mysql -h 127.0.0.1 -uroot -proot -N -e "SELECT COUNT(*) FROM campushub.event WHERE status = 'Diajukan'")
+          echo "events=$events certs=$certs pending=$pending"
+          test "$events" -eq 12 && test "$certs" -gt 0 && test "$pending" -eq 3
+
+      - name: Migrations upgrade an old (pre-M2) schema
+        run: |
+          mysql -h 127.0.0.1 -uroot -proot -e "DROP DATABASE campushub"
+          git show e1e1d61:database.sql | mysql -h 127.0.0.1 -uroot -proot
+          php scripts/migrate.php
+          mysql -h 127.0.0.1 -uroot -proot -N -e "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA='campushub' AND TABLE_NAME='event' AND COLUMN_NAME IN ('id_gedung','skkm_peserta','tingkat')" | grep -qx 3
 
   tests:
     name: Test suite

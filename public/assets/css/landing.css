@@ -67,6 +67,9 @@ body.lp {
 /* Stage: sky, canvas, pinned labels ------------------------------------------ */
 .lp-stage {
   position: relative;
+  /* Keep the sticky canvas (and its negative margin) inside the stage so the
+     3D campus never paints over the sections that follow. */
+  overflow: clip;
   background: linear-gradient(180deg, #8fc6f2 0%, #c9e4fa 38%, #eef5ff 72%, var(--ch-surface) 100%);
 }
 #campus-canvas,
@@ -86,6 +89,7 @@ body.lp {
 .has-3d .lp-stage-fallback { display: none; }
 
 .lp-pins { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+.lp-pins.is-hidden { display: none; }
 .lp-pin {
   position: absolute; left: 0; top: 0;
   display: inline-flex; align-items: center; gap: .45rem;
@@ -184,7 +188,7 @@ body.lp {
 .lp-event-body .lp-btn { margin-top: auto; }
 .lp-event-body p:last-of-type { margin-bottom: .9rem; }
 
-.lp-roles { padding: 3rem 0 5rem; background: var(--ch-surface); }
+.lp-roles { position: relative; z-index: 4; padding: 3rem 0 5rem; background: var(--ch-surface); }
 .lp-role-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; margin-top: 1.5rem; }
 .lp-role-list div { padding: 1.4rem; background: #fff; border: 1px solid var(--ch-outline-soft); border-left: 4px solid var(--ch-secondary); border-radius: 12px; }
 .lp-role-list div:nth-child(2) { border-left-color: var(--ch-amber); }
@@ -192,7 +196,7 @@ body.lp {
 .lp-role-list dt { color: var(--ch-primary); font-size: 1.15rem; font-weight: 800; }
 .lp-role-list dd { margin-top: .35rem; color: var(--ch-text-soft); font-size: .93rem; }
 
-.lp-footer { padding: 1.75rem 0; background: var(--ch-surface-low); border-top: 1px solid var(--ch-outline-soft); font-size: .88rem; color: var(--ch-text-soft); }
+.lp-footer { position: relative; z-index: 4; padding: 1.75rem 0; background: var(--ch-surface-low); border-top: 1px solid var(--ch-outline-soft); font-size: .88rem; color: var(--ch-text-soft); }
 .lp-footer .lp-wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 .lp-footer strong { color: var(--ch-primary); font-size: 1.05rem; }
 

@@ -472,8 +472,10 @@ function start() {
 
     // Pause once the stage has scrolled out of view.
     if (stage && 'IntersectionObserver' in window) {
+        const pinLayer = document.querySelector('.lp-pins');
         new IntersectionObserver(([entry]) => {
             visible = entry.isIntersecting;
+            pinLayer?.classList.toggle('is-hidden', !visible);
             request();
         }).observe(stage);
     }
