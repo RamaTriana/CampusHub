@@ -126,5 +126,6 @@ return static function (Router $router): void {
     // Public: anyone holding a certificate code can check it (issue #10).
     $router->get('/verify', [VerificationController::class, 'show']);
 
-    $router->get('/', [AuthController::class, 'showLogin'], ['guest']);
+    // Public landing page (3D campus + upcoming events).
+    $router->get('/', [HomeController::class, 'index']);
 };

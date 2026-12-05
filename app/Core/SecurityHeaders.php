@@ -8,13 +8,10 @@ namespace CampusHub\Core;
  * Security headers sent with every response.
  *
  * Inline <script> blocks are only allowed with the per-request nonce
- * (used by the landing page import map). Everything else must be an
- * external file from this origin or the pinned CDN below.
+ * value. Every script, Three.js included, is served from this origin.
  */
 final class SecurityHeaders
 {
-    public const SCRIPT_CDN = 'https://cdn.jsdelivr.net';
-
     private static ?string $nonce = null;
 
     public static function nonce(): string
@@ -31,11 +28,11 @@ final class SecurityHeaders
     {
         $csp = implode('; ', [
             "default-src 'self'",
-            "script-src 'self' 'nonce-" . self::nonce() . "' " . self::SCRIPT_CDN,
+            "script-src 'self' 'nonce-" . self::nonce() . "'",
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com",
             "font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com",
             "img-src 'self' data: blob:",
-            "connect-src 'self' " . self::SCRIPT_CDN,
+            "connect-src 'self'",
             "worker-src 'self' blob:",
             "object-src 'none'",
             "base-uri 'self'",

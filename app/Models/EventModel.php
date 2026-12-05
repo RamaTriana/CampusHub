@@ -41,6 +41,28 @@ final class EventModel
         }
     }
 
+    /**
+     * Published events from today onward, for the public landing page.
+     * Only fields that are safe to show to visitors are selected.
+     */
+    public function upcomingPublic(string $today, int $limit = 6): array
+    {
+        $limit = max(1, min(12, $limit));
+
+        return PreparedQuery::execute(
+            $this->connection,
+            'SELECT e.id_event, e.judul, e.tanggal, e.jam, e.lokasi, e.kuota,
+                    o.nama_organisasi, k.nama_kategori
+             FROM event e
+             INNER JOIN organisasi o ON o.id_organisasi = e.id_organisasi
+             INNER JOIN kategori_event k ON k.id_kategori = e.id_kategori
+             WHERE e.status = \'Publish\' AND e.tanggal >= ?
+             ORDER BY e.tanggal ASC, e.jam ASC, e.id_event ASC
+             LIMIT ?',
+            [$today, $limit]
+        )->fetch_all(MYSQLI_ASSOC);
+    }
+
     public function adminList(array $filters, int $limit, int $offset): array
     {
         $conditions = [];
