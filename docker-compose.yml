@@ -1,0 +1,42 @@
+# Local development: docker compose up --build
+# App: http://localhost:8080  ·  Database: MySQL 8 (schema loaded on first start)
+services:
+  app:
+    build: .
+    ports:
+      - "8080:80"
+    environment:
+      APP_ENV: ${APP_ENV:-local}
+      APP_URL: ${APP_URL_DOCKER:-http://localhost:8080}
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: campushub
+      DB_USER: root
+      DB_PASSWORD: ${DB_ROOT_PASSWORD_DOCKER:-campushub-dev-only}
+      SEED_ADMIN_USERNAME: ${SEED_ADMIN_USERNAME:-admin}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
+      SEED_DEMO_PASSWORD: ${SEED_DEMO_PASSWORD:-}
+    volumes:
+      # Keep uploaded files across container rebuilds.
+      - uploads:/var/www/html/assets/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD_DOCKER:-campushub-dev-only}
+    volumes:
+      - db-data:/var/lib/mysql
+      - ./database.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  db-data:
+  uploads:

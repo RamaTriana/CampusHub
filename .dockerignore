@@ -1,0 +1,11 @@
+.git
+.github
+.env
+.env.*
+!.env.example
+assets/uploads/*/*
+!assets/uploads/*/.htaccess
+docs
+*.md
+.vscode
+.idea
