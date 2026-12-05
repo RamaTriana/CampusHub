@@ -63,7 +63,8 @@ $cards = [
             $greeting = $hour < 11 ? 'Selamat pagi' : ($hour < 15 ? 'Selamat siang' : ($hour < 19 ? 'Selamat sore' : 'Selamat malam'));
             $dayNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
             $monthLong = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-            $todo = ($pending > 0 ? 1 : 0) + ((int) ($stats['draft_events'] ?? 0) > 0 ? 1 : 0);
+            $proposalsWaiting = (int) ($stats['pending_proposals'] ?? 0);
+            $todo = ($pending > 0 ? 1 : 0) + ((int) ($stats['draft_events'] ?? 0) > 0 ? 1 : 0) + ($proposalsWaiting > 0 ? 1 : 0);
             ?>
             <section class="ch-command" aria-labelledby="admin-hello">
                 <div class="ch-command-copy">
@@ -72,7 +73,7 @@ $cards = [
                     <p><?= $todo > 0 ? 'Ada ' . (int) $todo . ' hal yang menunggu tindakanmu hari ini.' : 'Semua beres. Tidak ada yang menunggu tindakanmu hari ini.' ?></p>
                 </div>
                 <div class="ch-command-actions">
-                    <a class="ch-command-action" href="/admin/event/tambah"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Buat event</a>
+                    <a class="ch-command-action" href="/admin/proposals"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><path d="M14 3v6h6M9 15l2 2 4-4"></path></svg>Tinjau proposal<?php if ($proposalsWaiting > 0) : ?><span class="ch-command-count"><?= (int) $proposalsWaiting ?></span><?php endif; ?></a>
                     <a class="ch-command-action" href="/admin/participants?status=Menunggu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>Tinjau pendaftaran<?php if ($pending > 0) : ?><span class="ch-command-count"><?= (int) $pending ?></span><?php endif; ?></a>
                     <a class="ch-command-action" href="/admin/reports/export"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>Export laporan</a>
                 </div>

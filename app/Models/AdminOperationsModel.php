@@ -29,7 +29,8 @@ final class AdminOperationsModel
                 (SELECT COUNT(*) FROM users) AS users,
                 (SELECT COUNT(*) FROM pendaftaran) AS registrations,
                 (SELECT COUNT(*) FROM pendaftaran WHERE status = \'Menunggu\') AS pending_registrations,
-                (SELECT COUNT(*) FROM event WHERE status = \'Draft\') AS draft_events'
+                (SELECT COUNT(*) FROM event WHERE status = \'Draft\') AS draft_events,
+                (SELECT COUNT(*) FROM event WHERE status = \'Diajukan\') AS pending_proposals'
         )->fetch_assoc();
 
         if (!is_array($summary)) {

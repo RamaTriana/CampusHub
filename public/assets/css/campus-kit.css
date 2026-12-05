@@ -1,0 +1,353 @@
+/* CampusHub "campus kit": the visual language of campus paperwork.
+   Things students and organisers already know from real campus life:
+   - the mading (cork bulletin board) where event posters are taped up,
+   - the event ticket with a tear-off stub,
+   - the rubber stamp the secretariat presses on a proposal,
+   - the proposal document itself, and the venue booking sheet,
+   - the framed certificate (piagam).
+   Each component carries information (status, date, points), not decoration. */
+
+:root {
+  --kit-cork: #c89c6c;
+  --kit-cork-dark: #a77a4d;
+  --kit-paper: #fffdf7;
+  --kit-ink: #0b1c30;
+  --kit-line: #e7e2d6;
+  --kit-tape: rgba(255, 244, 205, .78);
+  --kit-teal: #006a61;
+  --kit-red: #ba1a1a;
+  --kit-amber: #a35f00;
+  --kit-navy: #00236f;
+}
+
+/* ---- Rubber stamp ---------------------------------------------------------
+   Double border, uppercase, a little tilted and worn (masked grain), like
+   the secretariat's ink stamp. Colour = status. */
+.ch-stamp {
+  --stamp: var(--kit-navy);
+  position: relative;
+  display: inline-block;
+  padding: 5px 12px 4px;
+  border: 3px double var(--stamp);
+  border-radius: 6px;
+  color: var(--stamp);
+  font: 900 .78rem/1 var(--ch-font, system-ui);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: rotate(-7deg);
+  opacity: .9;
+  -webkit-mask-image: radial-gradient(circle at 30% 40%, #000 0 55%, rgba(0, 0, 0, .55) 56% 60%, #000 61%),
+    repeating-linear-gradient(115deg, #000 0 3px, rgba(0, 0, 0, .72) 3px 4px);
+  mask-image: radial-gradient(circle at 30% 40%, #000 0 55%, rgba(0, 0, 0, .55) 56% 60%, #000 61%),
+    repeating-linear-gradient(115deg, #000 0 3px, rgba(0, 0, 0, .72) 3px 4px);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+.ch-stamp.is-success { --stamp: var(--kit-teal); }
+.ch-stamp.is-warning { --stamp: var(--kit-amber); }
+.ch-stamp.is-danger { --stamp: var(--kit-red); }
+.ch-stamp.is-neutral { --stamp: #5b6475; }
+.ch-stamp--mini { padding: 3px 8px 2px; border-width: 2px; font-size: .62rem; }
+
+/* ---- Proposal paper ------------------------------------------------------- */
+.ch-paper {
+  position: relative;
+  padding: 26px 28px 24px;
+  background:
+    linear-gradient(var(--kit-paper), var(--kit-paper)) padding-box,
+    linear-gradient(135deg, transparent 0 calc(100% - 26px), #e9e2cf calc(100% - 26px)) border-box;
+  background-color: var(--kit-paper);
+  border: 1px solid var(--kit-line);
+  border-radius: 4px;
+  box-shadow: 0 1px 0 #fff inset, 0 10px 24px rgba(11, 28, 48, .07), 0 2px 0 #efe9da;
+}
+/* folded top-right corner */
+.ch-paper::after {
+  content: "";
+  position: absolute; top: -1px; right: -1px;
+  width: 26px; height: 26px;
+  background: linear-gradient(225deg, var(--ch-surface, #f8f9ff) 0 50%, #e6dec8 50% 100%);
+  border-bottom-left-radius: 4px;
+  box-shadow: -2px 2px 3px rgba(0, 0, 0, .06);
+}
+.ch-paper-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
+.ch-paper-no { color: #7a7362; font: 600 .74rem/1.3 ui-monospace, "SFMono-Regular", Menlo, monospace; }
+.ch-paper h1, .ch-paper h2 { color: var(--kit-ink) !important; }
+.ch-paper h2 { font-size: 1.2rem !important; }
+.ch-paper-org { color: var(--kit-teal) !important; font-weight: 700; font-size: .85rem; }
+.ch-paper-facts { display: grid; gap: 6px 18px; margin: 14px 0 0; padding: 12px 0 0; border-top: 1px dashed #d9d1bd; }
+.ch-paper-facts div { display: grid; grid-template-columns: 110px 1fr; gap: 10px; font-size: .86rem; }
+.ch-paper-facts dt { color: #7a7362; }
+.ch-paper-facts dd { margin: 0; color: var(--kit-ink); font-weight: 600; }
+.ch-paper-facts--grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ch-paper-body {
+  margin-top: 8px; padding: 14px 16px;
+  background: repeating-linear-gradient(transparent 0 27px, #ece6d6 27px 28px);
+  line-height: 28px; color: #2c2a24; font-size: .92rem;
+}
+.ch-paper--doc h2 { margin-top: 22px !important; font-size: 1rem !important; color: var(--kit-navy) !important; }
+.ch-paper--empty { text-align: center; display: grid; gap: 10px; justify-items: center; padding: 48px 28px; }
+.ch-paper-stack { display: grid; gap: 18px; }
+.ch-paper .ch-stamp { font-size: .9rem; }
+
+.ch-note {
+  margin: 14px 0 0; padding: 12px 14px 12px 16px;
+  border-left: 4px solid var(--kit-red); background: #fff4f2; border-radius: 0 6px 6px 0;
+  color: #5c1a12; font-size: .88rem;
+}
+.ch-note strong { display: block; margin-bottom: 2px; color: var(--kit-red); font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; }
+
+/* Stepper: Diajukan -> Disetujui -> Berlangsung -> Selesai */
+.ch-steps { list-style: none; margin: 16px 0 12px; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); counter-reset: step; }
+.ch-steps li { position: relative; padding-top: 26px; color: #8b8676; font-size: .74rem; font-weight: 700; text-align: center; counter-increment: step; }
+.ch-steps li::before {
+  content: counter(step); position: absolute; top: 0; left: 50%; transform: translateX(-50%); z-index: 1;
+  display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  background: #fff; border: 2px solid #d6cfbd; font-size: .7rem;
+}
+.ch-steps li + li::after { content: ""; position: absolute; top: 10px; right: 50%; width: 100%; height: 2px; background: #d6cfbd; }
+.ch-steps li.is-done { color: var(--kit-teal); }
+.ch-steps li.is-done::before { content: "✓"; background: var(--kit-teal); border-color: var(--kit-teal); color: #fff; }
+.ch-steps li.is-done + li::after, .ch-steps li.is-current::after, .ch-steps li.is-done::after { background: var(--kit-teal); }
+.ch-steps li.is-current { color: var(--kit-navy); }
+.ch-steps li.is-current::before { background: var(--kit-navy); border-color: var(--kit-navy); color: #fff; box-shadow: 0 0 0 4px rgba(0, 35, 111, .15); }
+.ch-steps li.is-rejected { color: var(--kit-red); }
+.ch-steps li.is-rejected::before { content: "!"; background: var(--kit-red); border-color: var(--kit-red); color: #fff; }
+
+/* ---- Mading: posters taped on a cork board ------------------------------------ */
+.ch-mading {
+  padding: 28px 24px 30px !important;
+  border-radius: 14px;
+  background-color: var(--kit-cork);
+  background-image:
+    radial-gradient(rgba(90, 50, 20, .28) 1px, transparent 1.4px),
+    radial-gradient(rgba(255, 230, 190, .35) 1px, transparent 1.6px),
+    radial-gradient(rgba(70, 40, 15, .18) 2px, transparent 2.6px);
+  background-size: 7px 7px, 11px 11px, 23px 23px;
+  background-position: 0 0, 3px 5px, 9px 2px;
+  box-shadow: inset 0 0 0 10px #8a5f37, inset 0 0 0 12px #6e4a29, inset 0 6px 24px rgba(0, 0, 0, .25), 0 10px 30px rgba(11, 28, 48, .12);
+  gap: 30px 22px !important;
+}
+.ch-pinned {
+  position: relative;
+  border: 0 !important;
+  border-radius: 2px !important;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, .15), 0 10px 18px rgba(40, 20, 5, .28) !important;
+  transform: rotate(var(--tilt, -1.2deg));
+  transition: transform .25s ease, box-shadow .25s ease !important;
+}
+.ch-pinned:nth-child(3n + 2) { --tilt: 1.4deg; }
+.ch-pinned:nth-child(3n + 3) { --tilt: -.4deg; }
+.ch-pinned:nth-child(4n) { --tilt: 2deg; }
+.ch-pinned:hover,
+.ch-pinned:focus-within { transform: rotate(0) translateY(-4px) scale(1.015) !important; z-index: 2; box-shadow: 0 2px 2px rgba(0, 0, 0, .15), 0 22px 34px rgba(40, 20, 5, .35) !important; }
+/* washi tape on top */
+.ch-pinned::before {
+  content: "";
+  position: absolute; top: -12px; left: 50%; z-index: 3;
+  width: 96px; height: 26px;
+  transform: translateX(-50%) rotate(calc(var(--tilt, -1.2deg) * -2));
+  background: var(--kit-tape);
+  background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, .35) 0 6px, transparent 6px 12px);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .12);
+  clip-path: polygon(3% 0, 97% 4%, 100% 50%, 96% 100%, 2% 96%, 0 50%);
+}
+.ch-pinned:nth-child(odd)::before { background-color: rgba(198, 238, 230, .82); }
+.ch-pinned .ch-event-card-media,
+.ch-pinned .lp-event-media { aspect-ratio: 3 / 4 !important; }
+.ch-pinned .ch-event-badge,
+.ch-pinned .lp-badge { top: auto !important; bottom: 10px; }
+.ch-mading > li { list-style: none; }
+
+/* ---- Ticket with tear-off stub ---------------------------------------------- */
+.ch-tickets { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+.ch-ticket {
+  --edge: var(--kit-navy);
+  position: relative;
+  display: grid; grid-template-columns: minmax(0, 1fr) 170px;
+  background: #fff;
+  border-radius: 14px;
+  filter: drop-shadow(0 8px 18px rgba(11, 28, 48, .09));
+  /* punched notches where the stub tears off */
+  -webkit-mask: radial-gradient(circle 13px at calc(100% - 170px) 0, transparent 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 13px at calc(100% - 170px) 100%, transparent 98%, #000) bottom / 100% 51% no-repeat;
+  mask: radial-gradient(circle 13px at calc(100% - 170px) 0, transparent 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 13px at calc(100% - 170px) 100%, transparent 98%, #000) bottom / 100% 51% no-repeat;
+}
+.ch-ticket.is-success { --edge: var(--kit-teal); }
+.ch-ticket.is-warning { --edge: #c27a00; }
+.ch-ticket.is-danger { --edge: var(--kit-red); }
+.ch-ticket-main { padding: 20px 24px; border-left: 6px solid var(--edge); border-radius: 14px 0 0 14px; }
+.ch-ticket-kicker { color: var(--ch-text-soft, #444651); font-size: .74rem; font-weight: 700; letter-spacing: .04em; }
+.ch-ticket h2 { margin-top: 4px !important; font-size: 1.2rem !important; }
+.ch-ticket h2 a { color: var(--kit-ink) !important; }
+.ch-ticket dl { display: flex; flex-wrap: wrap; gap: 6px 26px; margin: 12px 0 0; }
+.ch-ticket dt { color: #6b6f80; font-size: .72rem; }
+.ch-ticket dd { margin: 0; color: var(--kit-ink); font-weight: 700; font-size: .88rem; }
+.ch-ticket dd:last-child { font-family: ui-monospace, Menlo, monospace; }
+.ch-ticket-actions { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+.ch-ticket-stub {
+  position: relative;
+  display: grid; justify-items: center; align-content: center; gap: 2px;
+  padding: 16px 10px;
+  border-left: 2px dashed #cfd3df;
+  background: linear-gradient(180deg, #f5f7ff, #eef2ff);
+  border-radius: 0 14px 14px 0;
+  text-align: center;
+}
+.ch-ticket-month { color: var(--edge); font-weight: 800; font-size: .8rem; letter-spacing: .2em; }
+.ch-ticket-stub strong { color: var(--kit-navy) !important; font-size: 2.6rem; font-weight: 900; line-height: 1; }
+.ch-ticket-stub > span:not(.ch-stamp) { color: #6b6f80; font-size: .76rem; }
+.ch-ticket-stub .ch-stamp { margin-top: 10px; }
+.ch-muted { color: #6b6f80; font-size: .82rem; }
+
+/* ---- Piagam (certificate cabinet) ------------------------------------------------ */
+.ch-plaques { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 22px; }
+.ch-plaque { display: grid; gap: 10px; }
+.ch-plaque-frame {
+  position: relative;
+  aspect-ratio: 1.414 / 1;
+  display: grid; align-content: center; justify-items: center; gap: 4px;
+  padding: 22px; text-align: center;
+  background: #fbf8ef;
+  border: 10px solid #6b4a2b;
+  outline: 2px solid #c9a15a; outline-offset: -18px;
+  box-shadow: inset 0 0 0 1px #e6dcc2, 0 12px 22px rgba(40, 20, 5, .2);
+  filter: grayscale(.85) opacity(.65);
+}
+.ch-plaque.is-issued .ch-plaque-frame { filter: none; }
+.ch-plaque-kicker { color: #9b7a3c; font-size: .66rem; font-weight: 800; letter-spacing: .3em; text-transform: uppercase; }
+.ch-plaque-frame h2 { max-width: 22ch; font-size: .98rem !important; color: var(--kit-navy) !important; line-height: 1.25; }
+.ch-plaque-frame p { color: #6b6253 !important; font-size: .74rem; }
+.ch-plaque-seal {
+  position: absolute; right: 12px; bottom: 10px;
+  display: grid; place-content: center; width: 58px; height: 58px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #e7c36a, #b68a2c 70%);
+  color: #3e2a05; font-size: .52rem; font-weight: 800; letter-spacing: .1em; text-align: center; line-height: 1;
+  box-shadow: 0 0 0 3px #f2dc9c inset, 0 3px 6px rgba(0, 0, 0, .25);
+  transform: rotate(-12deg);
+}
+.ch-plaque-seal b { display: block; font-size: 1.05rem; letter-spacing: 0; }
+.ch-plaque-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 34px; }
+.ch-code { padding: 4px 8px; border-radius: 6px; background: #eef2ff; color: var(--kit-navy) !important; font: 700 .74rem ui-monospace, Menlo, monospace; }
+.ch-skkm-badge { display: grid; justify-items: end; padding: 12px 18px; border-radius: 12px; background: var(--kit-navy); color: #fff; }
+.ch-skkm-badge small { color: #b9c6ea; font-size: .72rem; }
+.ch-skkm-badge strong { color: #fff !important; font-size: 2rem; font-weight: 900; line-height: 1; }
+
+/* ---- Admin proposal desk (kanban) and venue sheet ------------------------------- */
+.ch-kanban { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: start; }
+.ch-kanban-col { padding: 16px; border-radius: 12px; background: #eef1f8; display: grid; gap: 12px; }
+.ch-kanban-col--diajukan { background: #fff4e0; }
+.ch-kanban-col header { display: flex; justify-content: space-between; align-items: center; }
+.ch-kanban-col h2 { font-size: 1rem !important; }
+.ch-kanban-col > p { margin: -6px 0 0 !important; color: #6b6f80 !important; font-size: .78rem; }
+.ch-count { min-width: 26px; padding: 2px 8px; border-radius: 999px; background: #fff; color: var(--kit-navy); font-weight: 800; font-size: .8rem; text-align: center; }
+.ch-kanban-empty { padding: 18px; border: 2px dashed #cfd5e3; border-radius: 10px; color: #8a90a2; font-size: .82rem; text-align: center; }
+.ch-kanban-card {
+  position: relative; display: grid; gap: 6px; padding: 14px 14px 12px;
+  background: var(--kit-paper); border: 1px solid var(--kit-line); border-radius: 4px;
+  box-shadow: 0 2px 0 #efe9da, 0 6px 14px rgba(11, 28, 48, .06);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.ch-kanban-card:hover { transform: translateY(-2px) rotate(-.3deg); box-shadow: 0 2px 0 #efe9da, 0 14px 24px rgba(11, 28, 48, .12); }
+.ch-kanban-org { color: var(--kit-teal); font-size: .72rem; font-weight: 800; }
+.ch-kanban-card strong { color: var(--kit-ink) !important; font-size: .95rem; line-height: 1.3; padding-right: 54px; }
+.ch-kanban-meta { display: grid; color: #6b6f80; font-size: .76rem; }
+.ch-kanban-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.ch-tag { padding: 2px 8px; border-radius: 999px; background: #e9edf7; color: var(--kit-navy); font-size: .68rem; font-weight: 700; }
+.ch-tag--money { background: #fff0d6; color: #7a4a00; }
+.ch-kanban-card .ch-stamp { position: absolute; top: 12px; right: 8px; }
+
+.ch-panel-sub { color: #6b6f80 !important; font-size: .82rem; margin-top: 2px !important; }
+.ch-venue-scroll { overflow-x: auto; margin: 0 -8px; padding: 0 8px 4px; }
+.ch-venue-grid { border-collapse: separate !important; border-spacing: 3px; min-width: 980px; font-size: .74rem !important; }
+.ch-venue-grid th, .ch-venue-grid td { padding: 0 !important; border: 0 !important; background: transparent !important; }
+.ch-venue-grid thead th { padding: 4px 0 6px !important; color: var(--kit-navy) !important; font-weight: 800 !important; text-align: center !important; }
+.ch-venue-grid thead th span { display: block; color: #8a90a2; font-weight: 600; font-size: .66rem; }
+.ch-venue-grid thead th.is-weekend { color: var(--kit-red) !important; }
+.ch-venue-grid tbody th { min-width: 150px; padding: 8px 10px 8px 0 !important; text-align: left !important; color: var(--kit-ink) !important; font-weight: 700 !important; font-size: .8rem !important; }
+.ch-venue-grid tbody th small { display: block; color: #8a90a2; font-weight: 500; }
+.ch-venue-grid td { height: 46px; min-width: 58px; border-radius: 6px; background: #f1f3f9 !important; vertical-align: top; }
+.ch-venue-grid td.is-clash { background: #ffe3df !important; box-shadow: inset 0 0 0 2px var(--kit-red); }
+.ch-booking {
+  display: block; margin: 3px; padding: 4px 5px; border-radius: 4px;
+  background: var(--kit-navy); color: #fff !important; font-weight: 700; line-height: 1.2;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.ch-booking.is-pending { background: repeating-linear-gradient(135deg, #ffb95f 0 6px, #ffc97f 6px 12px); color: #3a2400 !important; }
+
+.ch-review { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 22px; align-items: start; }
+.ch-review-side { position: sticky; top: 88px; display: grid; gap: 14px; }
+.ch-decision { display: grid; gap: 12px; }
+.ch-decision-actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
+.ch-field--pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ch-field--pair label, .ch-field { display: grid; gap: 6px; font-size: .84rem; font-weight: 600; color: var(--kit-ink); }
+.ch-field small { color: #6b6f80; font-weight: 500; font-size: .74rem; }
+.ch-field input, .ch-field select, .ch-field textarea, .ch-field--pair input { min-height: 42px; padding: 8px 12px; font-size: .9rem; }
+.ch-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.ch-pair input { width: 100%; min-width: 44px; min-height: 34px; padding: 4px 6px; text-align: center; font-size: .82rem; }
+.ch-pair input:first-child { border-color: #9fd9d2 !important; }
+.ch-skkm-matrix th small { display: block; color: #8a90a2; font-weight: 500; font-size: .66rem; }
+
+/* ---- Proposal form ---------------------------------------------------------------- */
+.ch-proposal-form { display: grid; gap: 18px; }
+.ch-form-section {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px;
+  margin: 0; padding: 22px 24px 24px; border: 1px solid var(--ch-outline-soft, #dfe3ee); border-radius: 12px; background: #fff;
+}
+.ch-form-section legend { display: flex; align-items: center; gap: 10px; padding: 0 8px; color: var(--kit-navy); font-weight: 800; font-size: 1rem; }
+.ch-form-section legend span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--kit-navy); color: #fff; font-size: .8rem; }
+.ch-field--wide { grid-column: 1 / -1; }
+.ch-form-actions { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 0 0; }
+.ch-switch { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer; }
+.ch-switch input { width: 20px; height: 20px; accent-color: var(--kit-teal); }
+
+.ch-proposal-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 22px; align-items: start; }
+.ch-skkm-card { position: sticky; top: 88px; display: grid; gap: 8px; }
+.ch-skkm-total { color: var(--kit-navy) !important; font-size: 2.6rem; font-weight: 900; line-height: 1; }
+.ch-skkm-total small { font-size: .9rem; font-weight: 600; color: #6b6f80; }
+.ch-skkm-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 8px; }
+.ch-skkm-list li { display: flex; justify-content: space-between; gap: 10px; padding-bottom: 8px; border-bottom: 1px dashed #dfe3ee; font-size: .84rem; }
+.ch-skkm-list li span { display: grid; }
+.ch-skkm-list small { color: #8a90a2; font-size: .72rem; }
+.ch-skkm-list b { color: var(--kit-teal); }
+
+/* Toasts (flash messages) */
+.ch-toast { padding: 12px 16px; border-radius: 10px; border: 1px solid; font-size: .9rem; font-weight: 500; }
+.ch-toast--success { background: #e6f6f3; border-color: #9fd9d2; color: #00504a; }
+.ch-toast--danger { background: #fff0ee; border-color: #f3b8b1; color: #8c1d18; }
+.ch-toast--warning { background: #fff6e6; border-color: #ffd59a; color: #6b4300; }
+.ch-toast--info { background: #eef2ff; border-color: #c9d4f2; color: #00236f; }
+
+@media (max-width: 1100px) {
+  .ch-kanban, .ch-review, .ch-proposal-layout { grid-template-columns: 1fr; }
+  .ch-review-side, .ch-skkm-card { position: static; }
+}
+@media (max-width: 680px) {
+  .ch-ticket { grid-template-columns: 1fr; -webkit-mask: none; mask: none; }
+  .ch-ticket-stub { border-left: 0; border-top: 2px dashed #cfd3df; border-radius: 0 0 14px 14px; grid-auto-flow: column; justify-content: space-between; }
+  .ch-form-section, .ch-paper-facts--grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ch-pinned, .ch-kanban-card { transition: none !important; }
+}
+
+/* Grid children must be allowed to shrink, or wide tables push the page sideways. */
+.ch-main, .ch-content, .ch-content > *, .ch-review > *, .ch-proposal-layout > *, .ch-kanban > * { min-width: 0; }
+.ch-venue-grid { table-layout: fixed; }
+.ch-venue-grid tbody th { width: 160px; }
+.ch-ticket dd { font-family: inherit; }
+.ch-ticket dl div:last-child dd { font-family: ui-monospace, Menlo, monospace; }
+/* Real posters already carry their category; keep the badge for placeholders only. */
+.ch-pinned .ch-event-card-media:has(img) .ch-event-badge,
+.ch-pinned .lp-event-media:has(img) .lp-badge { display: none; }
+.ch-venue-grid { min-width: 1080px; }
+.ch-venue-grid thead th:first-child, .ch-venue-grid tbody th { width: 170px; }
+.ch-paper-facts dd, .ch-paper-body { overflow-wrap: anywhere; }
+.ch-review { grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); }
+.ch-review-side > * { min-width: 0; max-width: 100%; }
+.ch-decision input, .ch-decision textarea, .ch-field input, .ch-field select, .ch-field textarea { width: 100%; min-width: 0; box-sizing: border-box; }
+.ch-field--pair > label { min-width: 0; }
+.ch-venue-grid { width: max-content; }
+.ch-venue-grid td, .ch-venue-grid thead th:not(:first-child) { width: 64px; min-width: 64px; }

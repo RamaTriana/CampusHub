@@ -71,6 +71,7 @@
     $cssList = is_array($pageCSS ?? null) ? $pageCSS : [(string) ($pageCSS ?? '')];
     if (in_array('dashboard-portals.css', $cssList, true)) {
         echo '<link rel="stylesheet" href="/public/assets/css/theme.css">';
+        echo '<link rel="stylesheet" href="/public/assets/css/campus-kit.css">';
     }
 
     ?>

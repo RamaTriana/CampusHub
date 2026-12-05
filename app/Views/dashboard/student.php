@@ -73,9 +73,9 @@ $statusClass = static fn (string $status): string => match ($status) {
                 <p>Event yang dipublikasikan dan masih memiliki kuota akan tampil di sini.</p>
             </div>
         <?php else : ?>
-            <ul class="ch-event-grid">
+            <ul class="ch-event-grid ch-mading">
                 <?php foreach ($events as $event) : ?>
-                    <li class="ch-event-card">
+                    <li class="ch-event-card ch-pinned">
                         <a class="ch-event-card-media" href="/student/events/detail?id=<?= (int) $event['id_event'] ?>" tabindex="-1" aria-hidden="true">
                             <?php if (($event['poster_url'] ?? null) !== null) : ?>
                                 <img src="<?= View::escape($event['poster_url']) ?>" alt="" loading="lazy">

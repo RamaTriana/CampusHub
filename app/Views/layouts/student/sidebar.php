@@ -39,7 +39,7 @@ $photoUrl = in_array($photoFile, ['default.png', 'default-avatar.png'], true)
     ? '/public/assets/images/image.png'
     : '/assets/uploads/profile/' . rawurlencode($photoFile);
 $studentNav = array_diff_key($studentMenu, ['profile' => true, 'certificates' => true]);
-$shortLabels = ['events' => 'Event', 'registrations' => 'Pendaftaran', 'schedule' => 'Jadwal', 'checkin' => 'Check-in'];
+$shortLabels = ['events' => 'Event', 'registrations' => 'Tiket Saya', 'schedule' => 'Jadwal', 'checkin' => 'Check-in'];
 ?>
 <!-- Students get a top navigation bar instead of a sidebar (Figma: student portal). -->
 <header class="ch-studentbar">

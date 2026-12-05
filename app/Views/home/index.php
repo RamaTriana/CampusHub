@@ -22,6 +22,7 @@ $icon = static fn (string $name): string => match ($name) {
     <link rel="icon" type="image/png" href="/public/assets/images/logo.png">
     <link rel="stylesheet" href="/public/assets/css/fonts.css">
     <link rel="stylesheet" href="/public/assets/css/landing.css">
+    <link rel="stylesheet" href="/public/assets/css/campus-kit.css">
     <link rel="modulepreload" href="/public/assets/vendor/three/three.module.min.js">
     <script type="module" src="/public/assets/js/landing/campus-scene.js"></script>
     <script src="/public/assets/js/landing/menu.js" defer></script>
@@ -145,12 +146,12 @@ $icon = static fn (string $name): string => match ($name) {
             <?php elseif ($events === []) : ?>
                 <p class="lp-empty">Belum ada event yang dipublikasikan. Event baru akan muncul di sini begitu organisasi menerbitkannya.</p>
             <?php else : ?>
-                <ul class="lp-event-grid">
+                <ul class="lp-event-grid ch-mading">
                     <?php foreach ($events as $event) :
                         $ts = strtotime((string) $event['tanggal']) ?: time();
                         $poster = $event['poster_url'] ?? null;
                         ?>
-                        <li class="lp-event">
+                        <li class="lp-event ch-pinned">
                             <div class="lp-event-media">
                                 <?php if (is_string($poster)) : ?>
                                     <img src="<?= View::escape($poster) ?>" alt="" loading="lazy">

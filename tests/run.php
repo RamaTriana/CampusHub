@@ -1983,7 +1983,34 @@ $assert(
     'check-in sessions show a scannable QR code and events can be cancelled'
 );
 
-$expectedTests = 205;
+// --- M3.3: proposals, SKKM, certificate templates ---------------------------------
+$m4 = (string) file_get_contents(dirname(__DIR__) . '/docs/sql/migrations/004-proposals-venues-skkm.sql');
+$schemaSql = (string) file_get_contents(dirname(__DIR__) . '/database.sql');
+$assert(
+    in_array('Berlangsung', EVENT_STATUSES, true) && in_array('Diajukan', EVENT_STATUSES, true)
+        && str_contains($m4, 'CREATE TABLE IF NOT EXISTS gedung') && str_contains($m4, 'aturan_skkm')
+        && str_contains($schemaSql, 'template_sertifikat') && str_contains($schemaSql, "'Berlangsung'")
+        && is_file(dirname(__DIR__) . '/scripts/migrate.php'),
+    'schema and migration 004 add venues, SKKM rules, proposal fields and ongoing status'
+);
+$jpeg = (string) base64_decode('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAtAEADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD0miiisigooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP/Z'); // tiny JPEG, no GD needed
+$templated = \CampusHub\Models\CertificatePdf::render([
+    'nama' => 'Ayu', 'judul' => 'Seminar', 'organisasi' => 'HMJ TI', 'tanggal' => '2026-12-01',
+    'skkm' => '5', 'kode' => 'K7M2-QX9P-ZT4H', 'verify_url' => 'http://x/verify', 'background' => $jpeg,
+]);
+$assert(
+    str_starts_with($templated, '%PDF-1.4') && str_contains($templated, '/Filter /DCTDecode')
+        && str_contains($templated, '/XObject << /Im1 8 0 R >>') && str_contains($templated, '/Im1 Do'),
+    'certificates embed the organisation JPEG template as the page background'
+);
+$proposalSource = (string) file_get_contents(dirname(__DIR__) . '/app/Controllers/ProposalController.php');
+$assert(
+    str_contains($proposalSource, "'+3 days'") && str_contains($proposalSource, 'venueConflict(')
+        && str_contains($proposalSource, 'mb_strlen($note) < 10') && str_contains($proposalSource, 'EVENT_LEVELS'),
+    'proposals need 3 days notice, block venue clashes, and rejections must explain why'
+);
+
+$expectedTests = 208;
 echo sprintf("\n%d/%d tests passed.\n", $passed, $expectedTests);
 $exitCode = $failed === 0 && $passed === $expectedTests ? 0 : 1;
 ob_end_flush();
