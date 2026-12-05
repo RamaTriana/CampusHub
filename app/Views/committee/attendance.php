@@ -18,6 +18,29 @@ foreach ($summary as $eventSummary) {
         <article><span>Hadir</span><strong><?= $summaryTotal['present'] ?></strong></article>
         <article><span>Tidak hadir</span><strong><?= $summaryTotal['absent'] ?></strong></article>
     </div>
+    <section class="ch-checkin-panel" aria-labelledby="checkin-heading">
+        <h2 id="checkin-heading">Check-in mandiri</h2>
+        <p>Buka sesi untuk event berstatus Publish. Tampilkan kodenya di lokasi; mahasiswa yang terdaftar memasukkannya di menu <strong>Check-in Event</strong>. Kode berlaku <?= (int) $checkinMinutes ?> menit dan bisa ditutup kapan saja.</p>
+        <?php foreach ($checkinSessions as $session) : ?>
+            <div class="ch-checkin-active">
+                <div>
+                    <span class="ch-checkin-event"><?= \CampusHub\Core\View::escape($session['judul']) ?></span>
+                    <strong class="ch-checkin-code" data-checkin-code="<?= \CampusHub\Core\View::escape($session['kode']) ?>"><?= \CampusHub\Core\View::escape($session['kode']) ?></strong>
+                    <small>Berlaku sampai <?= \CampusHub\Core\View::escape(substr((string) $session['berlaku_sampai'], 11, 5)) ?></small>
+                </div>
+                <form method="post" action="/committee/checkin/close">
+                    <?= \CampusHub\Core\View::csrfField() ?>
+                    <input type="hidden" name="id_event" value="<?= (int) $session['id_event'] ?>">
+                    <button class="btn btn-outline btn-sm" type="submit">Tutup sesi</button>
+                </form>
+            </div>
+        <?php endforeach; ?>
+        <form class="ch-checkin-open" method="post" action="/committee/checkin/open">
+            <?= \CampusHub\Core\View::csrfField() ?>
+            <label>Event<select class="form-control" name="id_event" required><option value="">Pilih event</option><?php foreach ($events as $event) : ?><option value="<?= (int) $event['id_event'] ?>" <?= (string) $event['id_event'] === $filters['event'] ? 'selected' : '' ?>><?= \CampusHub\Core\View::escape($event['judul']) ?></option><?php endforeach; ?></select></label>
+            <button class="btn btn-primary" type="submit">Buka sesi check-in</button>
+        </form>
+    </section>
     <form class="ch-admin-filters" method="get">
         <label>Cari peserta<input class="form-control" type="search" name="q" value="<?= \CampusHub\Core\View::escape($filters['q']) ?>" placeholder="Nama atau NIM"></label>
         <label>Event<select class="form-control" name="event"><option value="">Semua event saya</option><?php foreach ($events as $event) : ?><option value="<?= (int) $event['id_event'] ?>" <?= (string) $event['id_event'] === $filters['event'] ? 'selected' : '' ?>><?= \CampusHub\Core\View::escape($event['judul']) ?></option><?php endforeach; ?></select></label>

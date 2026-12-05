@@ -9,6 +9,8 @@ use CampusHub\Core\Flash;
 use CampusHub\Core\Request;
 use CampusHub\Core\Response;
 use CampusHub\Core\Session;
+use CampusHub\Models\AccessCode;
+use CampusHub\Models\CheckinModel;
 use CampusHub\Models\StudentOperationsModel;
 use CampusHub\Models\StudentProfileImage;
 use mysqli_sql_exception;
@@ -191,6 +193,63 @@ final class StudentController extends Controller
             'completedPage' => $completedPage,
             'completedPages' => max(1, (int) ceil($completed['total'] / 20)),
         ]);
+    }
+
+    private const CHECKIN_MAX_FAILURES = 5;
+    private const CHECKIN_WINDOW_SECONDS = 600;
+
+    public function checkinForm(Request $request): Response
+    {
+        return $this->view('student/checkin', $this->layoutData($request, 'checkin') + [
+            'code' => AccessCode::normalize($request->input('kode', '')),
+            'flash' => Flash::pull(),
+        ]);
+    }
+
+    public function checkin(Request $request): Response
+    {
+        $studentId = $this->studentId($request);
+        if ($studentId === null) {
+            return Response::text('Identitas akun mahasiswa tidak valid. Silakan login kembali.', 403);
+        }
+
+        // Rate limit: at most 5 wrong codes per 10 minutes per login session,
+        // so a 6-character code cannot be guessed by trying many values.
+        $now = time();
+        $failures = array_values(array_filter(
+            is_array($_SESSION['checkin_failures'] ?? null) ? $_SESSION['checkin_failures'] : [],
+            static fn (mixed $time): bool => is_int($time) && $time > $now - self::CHECKIN_WINDOW_SECONDS
+        ));
+        if (count($failures) >= self::CHECKIN_MAX_FAILURES) {
+            $_SESSION['checkin_failures'] = $failures;
+            Flash::set('Danger', 'Terlalu banyak kode salah. Coba lagi dalam beberapa menit.');
+            return Response::redirect('/student/checkin');
+        }
+
+        $code = AccessCode::normalize($request->post('kode', ''));
+        try {
+            $result = (new CheckinModel())->checkIn($studentId, $code);
+        } catch (mysqli_sql_exception | RuntimeException $exception) {
+            $this->logDatabaseFailure($exception);
+            Flash::set('Danger', 'Check-in sedang tidak dapat diproses.');
+            return Response::redirect('/student/checkin');
+        }
+
+        if ($result['status'] === 'invalid_code') {
+            $failures[] = $now;
+        }
+        $_SESSION['checkin_failures'] = $failures;
+
+        $event = (string) ($result['judul'] ?? '');
+        [$type, $message] = match ($result['status']) {
+            'checked_in' => ['Success', 'Check-in berhasil. Kehadiran Anda di "' . $event . '" sudah tercatat.'],
+            'already_present' => ['Success', 'Kehadiran Anda di "' . $event . '" sudah tercatat sebelumnya.'],
+            'not_registered' => ['Warning', 'Anda belum terdaftar (atau pendaftaran belum disetujui) untuk "' . $event . '".'],
+            default => ['Danger', 'Kode tidak valid, sudah kedaluwarsa, atau sesi sudah ditutup.'],
+        };
+        Flash::set($type, $message);
+
+        return Response::redirect('/student/checkin');
     }
 
     public function certificates(Request $request): Response

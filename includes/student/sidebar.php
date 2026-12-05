@@ -11,6 +11,7 @@ $activeStudentSection = is_string($activeStudentSection ?? null)
         str_starts_with($currentPath, '/student/events') => 'events',
         str_starts_with($currentPath, '/student/registrations') => 'registrations',
         str_starts_with($currentPath, '/student/schedule') => 'schedule',
+        str_starts_with($currentPath, '/student/checkin') => 'checkin',
         str_starts_with($currentPath, '/student/certificates') => 'certificates',
         str_starts_with($currentPath, '/student/profile') => 'profile',
         default => 'dashboard',
@@ -21,6 +22,7 @@ $studentMenu = [
     'events' => ['/student/events', 'Jelajahi Event', '<rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path>'],
     'registrations' => ['/student/registrations', 'Pendaftaran Saya', '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path>'],
     'schedule' => ['/student/schedule', 'Jadwal Saya', '<circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path>'],
+    'checkin' => ['/student/checkin', 'Check-in Event', '<path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>'],
     'certificates' => ['/student/certificates', 'Sertifikat Saya', '<circle cx="12" cy="8" r="6"></circle><path d="m8.2 13.8-1.2 9 5-3 5 3-1.2-9"></path>'],
     'profile' => ['/student/profile', 'Profil', '<circle cx="12" cy="8" r="4"></circle><path d="M4 21v-2a8 8 0 0 1 16 0v2"></path>'],
 ];
