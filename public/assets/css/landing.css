@@ -122,7 +122,7 @@ body.lp {
 }
 .lp-hero-lead { max-width: 36rem; text-shadow: 0 1px 0 rgba(255,255,255,.6); margin-top: 1.25rem !important; font-size: 1.12rem; color: #2a3a55; }
 .lp-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin-top: 1.75rem; }
-.lp-scroll { position: absolute; bottom: 2rem; font-size: .85rem; font-weight: 600; color: var(--ch-primary); opacity: .7; }
+.lp-scroll { position: absolute; bottom: 1.5rem; padding: .35rem .8rem; border-radius: 999px; background: rgba(255,255,255,.85); font-size: .85rem; font-weight: 600; color: var(--ch-primary); opacity: .7; }
 
 .lp-card {
   width: min(27rem, 100%);
