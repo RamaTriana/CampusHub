@@ -71,6 +71,10 @@ docs/sql/        reference queries and migrations
 
 ## Run it
 
+### In the browser with GitHub Codespaces (HTTPS, phone camera works)
+
+Code → Codespaces → Create codespace. The database, an admin account and the PNB showcase are set up automatically; accounts are printed in the terminal. Details: [docs/codespaces.md](docs/codespaces.md).
+
 ### With Docker (recommended)
 
 ```bash

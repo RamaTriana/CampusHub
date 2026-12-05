@@ -184,13 +184,13 @@ body.au {
 /* Bento ceria layer */
 body.au { background: var(--ch-surface); }
 .au-shell { gap: 14px; padding: 14px; }
-.au-side { border-radius: 28px; background: linear-gradient(160deg, #5b4bff, #8b5cf6) !important; }
-.au-side::before { background: linear-gradient(180deg, rgba(91, 75, 255, .9) 0%, rgba(91, 75, 255, .4) 45%, rgba(91, 75, 255, 0) 70%); }
-.au-main { border-radius: 28px; background: #fff; box-shadow: 0 8px 24px rgba(30, 27, 75, .06); }
+.au-side { border-radius: 28px; background: linear-gradient(160deg, #123458, #23587a) !important; }
+.au-side::before { background: linear-gradient(180deg, rgba(18, 52, 88, .9) 0%, rgba(18, 52, 88, .4) 45%, rgba(18, 52, 88, 0) 70%); }
+.au-main { border-radius: 28px; background: #fff; box-shadow: 0 8px 24px rgba(18, 52, 88, .06); }
 .au-field input[type="text"], .au-field input[type="email"], .au-field input[type="password"] { border: 1.5px solid var(--ch-outline-soft); border-radius: 14px; background: var(--ch-surface); }
 .au-field input:focus { border-color: var(--ch-secondary); box-shadow: 0 0 0 4px var(--ch-secondary-container); background: #fff; }
-.au-submit { border-radius: 999px; background: var(--ch-secondary); box-shadow: 0 10px 22px rgba(75, 59, 232, .3); }
-.au-submit:hover { background: #3a2bc9; }
+.au-submit { border-radius: 999px; background: var(--ch-secondary); box-shadow: 0 10px 22px rgba(47, 111, 126, .3); }
+.au-submit:hover { background: #245a67; }
 .au-reveal { color: var(--ch-secondary); }
 .au-reveal:hover { background: var(--ch-secondary-container); }
 .au-switch a, .au-back:hover { color: var(--ch-secondary); }

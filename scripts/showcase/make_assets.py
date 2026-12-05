@@ -121,8 +121,7 @@ def poster(slug, style, title, org, date, place, tag, cols):
     d.text((48, 48), 'CampusHub · Politeknik Negeri Bali', font=font(20, 600), fill=(255, 255, 255, 200))
     im.save(os.path.join(OUT, f'poster-{slug}.jpg'), quality=82, optimize=True)
 
-for p in POSTERS:
-    poster(*p)
+# Posters are no longer generated: real posters go in scripts/showcase/posters/.
 
 LOGOS = [('hmjti', 'TI', (0, 35, 111), (134, 242, 228)), ('pnbit', 'IT', (0, 106, 97), (255, 255, 255)),
          ('ukm-pingpong', 'PP', (196, 68, 43), (255, 244, 230)), ('ptc', 'PTC', (92, 56, 0), (255, 221, 184)),

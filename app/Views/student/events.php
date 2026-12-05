@@ -22,7 +22,7 @@ $exportQuery = http_build_query(array_filter($filters, static fn (string $value)
         <?php if ($events === []) : ?><tr><td colspan="7">Belum ada event yang sesuai. Coba ubah filter atau lihat kembali nanti.</td></tr>
         <?php else : foreach ($events as $event) : ?><tr>
             <td><div class="ch-student-event-cell">
-                <?php if ($event['poster_url'] !== null) : ?><img src="<?= \CampusHub\Core\View::escape($event['poster_url']) ?>" alt="" loading="lazy"><?php else : ?><span class="ch-student-poster-placeholder" aria-hidden="true">CH</span><?php endif; ?>
+                <?php if ($event['poster_url'] !== null) : ?><img src="<?= \CampusHub\Core\View::escape($event['poster_url']) ?>" alt="" loading="lazy"><?php else : ?><?= ch_poster_placeholder($event) ?><?php endif; ?>
                 <a href="/student/events/detail?id=<?= (int) $event['id_event'] ?>"><?= \CampusHub\Core\View::escape($event['judul']) ?></a>
             </div></td>
             <td><?= \CampusHub\Core\View::escape($event['tanggal']) ?><br><small><?= \CampusHub\Core\View::escape(substr((string) $event['jam'], 0, 5)) ?></small></td>

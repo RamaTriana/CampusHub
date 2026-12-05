@@ -96,7 +96,7 @@ $statusClass = static fn (string $status): string => match ($status) {
                             <?php if (($event['poster_url'] ?? null) !== null) : ?>
                                 <img src="<?= View::escape($event['poster_url']) ?>" alt="" loading="lazy">
                             <?php else : ?>
-                                <span class="ch-student-poster-placeholder"><?= View::escape($event['nama_organisasi']) ?></span>
+                                <?= ch_poster_placeholder($event) ?>
                             <?php endif; ?>
                             <span class="ch-event-badge"><?= View::escape($event['nama_kategori']) ?></span>
                         </a>

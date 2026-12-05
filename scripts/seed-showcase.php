@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /**
  * Fill CampusHub with a realistic PNB showcase: organisations with logos,
- * venues, SKKM rules, events with posters (past, today, upcoming), proposals
+ * venues, SKKM rules, events (past, today, upcoming), proposals
  * waiting for review, registrations, attendance, certificates (PDF) and
  * documentation photos.
  *
@@ -77,6 +77,11 @@ if ($q('SELECT id_user FROM users WHERE username = ?', ['panitia.hmjti'])->fetch
 
 $root = dirname(__DIR__);
 $assets = __DIR__ . '/showcase/assets';
+require_once __DIR__ . '/showcase/posters.php';
+$posterFor = static function (string $slug) use ($root): ?string {
+    $source = showcase_poster_source($slug);
+    return $source === null ? null : showcase_poster_install($source, $root);
+};
 $copy = static function (string $file, string $folder) use ($assets, $root): string {
     $ext = pathinfo($file, PATHINFO_EXTENSION);
     $name = $folder === 'sertifikat' ? 'template-showcase-' . bin2hex(random_bytes(4)) . '.jpg' : 'showcase-' . bin2hex(random_bytes(6)) . '.' . $ext;
@@ -217,7 +222,7 @@ try {
                                     status, id_gedung, tingkat, skkm_peserta, skkm_panitia, butuh_dana, dana_diajukan, proposal, diajukan_pada)
                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
                 [
-                    $orgs[$org], $committees[$org], $categories[$cat], $title, $desc, $copy("poster-$poster.jpg", 'poster'),
+                    $orgs[$org], $committees[$org], $categories[$cat], $title, $desc, $posterFor($poster),
                     $date, $time, $end, $venue ?? ($poster === 'webinar-karier' || $poster === 'lomba-desain' ? 'Online (Zoom)' : ($poster === 'makrab' ? 'Pantai Mengiat, Nusa Dua' : 'Desa Kampial, Nusa Dua')),
                     $quota, $status, $venue ? $venues[$venue] : null, $level, $pp, $pc, $fund > 0 ? 1 : 0, $fund,
                     "Latar belakang:\n$desc\n\nSasaran: mahasiswa PNB.\nSusunan acara: registrasi, pembukaan, sesi inti, penutupan.",
@@ -302,7 +307,7 @@ try {
 
 echo "Data contoh PNB dibuat:\n";
 echo "  6 organisasi (dengan logo), 8 gedung, 7 kategori dan aturan SKKM\n";
-echo "  12 event berposter, 5 proposal (3 menunggu, 1 dikembalikan, 1 draft)\n";
+echo "  12 event (poster asli dari scripts/showcase/posters/ bila ada), 5 proposal (3 menunggu, 1 dikembalikan, 1 draft)\n";
 echo "  28 mahasiswa, pendaftaran, kehadiran, $issued sertifikat PDF, galeri dokumentasi\n\n";
 echo "Akun (password sama untuk semua):\n";
 echo "  panitia.hmjti, panitia.pnbit, panitia.pingpong, panitia.ptc, panitia.bem, panitia.foto\n";

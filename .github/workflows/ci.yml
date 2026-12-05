@@ -78,11 +78,17 @@ jobs:
           php scripts/migrate.php
           php scripts/seed-showcase.php
           php scripts/seed-showcase.php   # second run must change nothing
-          events=$(mysql -h 127.0.0.1 -uroot -proot -N -e "SELECT COUNT(*) FROM campushub.event WHERE poster LIKE 'showcase-%'")
+          events=$(mysql -h 127.0.0.1 -uroot -proot -N -e "SELECT COUNT(*) FROM campushub.event e JOIN campushub.users u ON u.id_user = e.id_panitia WHERE u.username LIKE 'panitia.%' AND e.status <> 'Diajukan' AND e.status <> 'Draft' AND e.status <> 'Ditolak'")
           certs=$(mysql -h 127.0.0.1 -uroot -proot -N -e "SELECT COUNT(*) FROM campushub.sertifikat WHERE file_sertifikat LIKE 'showcase-%'")
           pending=$(mysql -h 127.0.0.1 -uroot -proot -N -e "SELECT COUNT(*) FROM campushub.event WHERE status = 'Diajukan'")
           echo "events=$events certs=$certs pending=$pending"
           test "$events" -eq 12 && test "$certs" -gt 0 && test "$pending" -eq 3
+          # Real posters: a file in scripts/showcase/posters/ is applied to its event only.
+          cp scripts/showcase/assets/doc-1.jpg scripts/showcase/posters/seminar-siber.jpg
+          php scripts/apply-posters.php
+          posters=$(mysql -h 127.0.0.1 -uroot -proot -N -e "SELECT COUNT(*) FROM campushub.event WHERE poster LIKE 'showcase-%'")
+          echo "posters=$posters"
+          test "$posters" -eq 1
 
       - name: Migrations upgrade an old (pre-M2) schema
         run: |

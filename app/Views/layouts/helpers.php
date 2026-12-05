@@ -49,6 +49,22 @@ if (!function_exists('ch_date')) {
     }
 }
 
+if (!function_exists('ch_poster_placeholder')) {
+    /** Typographic stand-in for an event without a real poster. Returns escaped HTML. */
+    function ch_poster_placeholder(array $event): string
+    {
+        $e = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+        $ts = strtotime((string) ($event['tanggal'] ?? '')) ?: null;
+        $months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+        return '<span class="ch-ph" aria-hidden="true">'
+            . '<small>' . $e($event['nama_organisasi'] ?? 'CampusHub') . '</small>'
+            . '<strong>' . $e($event['nama_kategori'] ?? 'Event') . '</strong>'
+            . ($ts !== null ? '<em><b>' . date('j', $ts) . '</b>' . $months[(int) date('n', $ts) - 1] . ' ' . date('Y', $ts) . '</em>' : '')
+            . '</span>';
+    }
+}
+
 if (!function_exists('ch_icon')) {
     /** Inline line icon (24px grid, stroke = currentColor). Names are fixed. */
     function ch_icon(string $name): string

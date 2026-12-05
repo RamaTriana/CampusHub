@@ -37,7 +37,7 @@ $initials = mb_strtoupper(mb_substr(preg_replace('/[^\p{L}\p{N} ]/u', '', (strin
                 <?php foreach ($events as $event) : $done = $event['status'] === 'Selesai'; ?>
                     <li class="ch-event-card<?= $done ? ' is-done' : '' ?>">
                         <a class="ch-event-card-media" href="/student/events/detail?id=<?= (int) $event['id_event'] ?>" tabindex="-1" aria-hidden="true">
-                            <?php if ($event['poster_url'] !== null) : ?><img src="<?= View::escape($event['poster_url']) ?>" alt="" loading="lazy"><?php else : ?><span class="ch-student-poster-placeholder"><?= View::escape($event['nama_kategori']) ?></span><?php endif; ?>
+                            <?php if ($event['poster_url'] !== null) : ?><img src="<?= View::escape($event['poster_url']) ?>" alt="" loading="lazy"><?php else : ?><?= ch_poster_placeholder($event) ?><?php endif; ?>
                             <span class="ch-event-badge"><?= $done ? 'Selesai' : View::escape($event['nama_kategori']) ?></span>
                         </a>
                         <div class="ch-event-card-body">

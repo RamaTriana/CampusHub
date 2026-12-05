@@ -237,7 +237,7 @@ $check($accepted === [], 'CSRF: signed-in POSTs with a wrong token are rejected 
 
 $unescaped = [];
 // $icon = static SVG markup from the sidebar's own literal menu array; *Id = (int) casts.
-$knownSafeVars = '~^\s*(?:\$index \+ 1|\$page [-+] 1|\$page|\$pages|\$categoryId|\$eventId|\$organizationId|\$icon|\$icon\(.[a-z-]+.\)|ch_icon\(.[a-z-]+.\)|\$status|\$code|date\([^)]*\))\s*;?\s*$~';
+$knownSafeVars = '~^\s*(?:\$index \+ 1|\$page [-+] 1|\$page|\$pages|\$categoryId|\$eventId|\$organizationId|\$icon|\$icon\(.[a-z-]+.\)|ch_icon\(.[a-z-]+.\)|ch_poster_placeholder\(\$event\)|\$status|\$code|date\([^)]*\))\s*;?\s*$~';
 foreach ($phpFiles($root . '/app/Views') as $file) {
     $src = (string) file_get_contents($file);
     if (preg_match_all('~<\?=(.*?)\?>~s', $src, $matches, PREG_OFFSET_CAPTURE) === 0) {

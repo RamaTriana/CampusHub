@@ -8,45 +8,50 @@
   font-display: swap;
 }
 
-/* "Bento ceria" design tokens. */
+/* Design tokens: navy #123458, teal #4E8D9C, mint #85C79A, lime #EDF7BD. */
 :root {
-  --ch-primary: #1e1b4b;            /* ink indigo: headings, dark tiles */
-  --ch-primary-container: #ece9ff;  /* lilac surface */
+  --ch-primary: #123458;            /* navy: headings, dark tiles, main buttons */
+  --ch-primary-container: #e2efec;  /* teal tint */
   --ch-on-primary: #ffffff;
-  --ch-secondary: #4b3be8;          /* iris: main actions, active states */
-  --ch-secondary-container: #ded9ff;
+  --ch-secondary: #2f6f7e;          /* deep teal (from #4E8D9C, AA on white) */
+  --ch-secondary-container: #d3e7e8;
   --ch-tertiary: #b44d16;           /* warm text on peach */
   --ch-tertiary-container: #ffe4d2;
   --ch-amber: #ffc44d;
   --ch-error: #d92d4b;
   --ch-error-container: #ffe1e6;
-  --ch-surface: #f6f5fb;            /* page */
-  --ch-surface-low: #efedf8;
-  --ch-surface-high: #e6e3f5;
+  --ch-surface: #f3f6f0;            /* page */
+  --ch-surface-low: #e8eee5;
+  --ch-surface-high: #dde7de;
   --ch-card: #ffffff;
-  --ch-outline: #d9d6e8;
-  --ch-outline-soft: #ebe9f4;
-  --ch-text: #1e1b4b;
-  --ch-text-soft: #5d5a7a;
+  --ch-outline: #cfdbd2;
+  --ch-outline-soft: #e3ebe2;
+  --ch-text: #123458;
+  --ch-text-soft: #4f6170;
   --ch-font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   /* pastel tiles */
-  --pastel-lilac: #ece9ff;
-  --pastel-mint: #d8f5e8;
+  --pastel-lilac: #e2efec;
+  --pastel-mint: #dcefe1;
   --pastel-peach: #ffe4d2;
-  --pastel-sky: #dbeeff;
-  --pastel-lemon: #fff3c4;
+  --pastel-sky: #dcebef;
+  --pastel-lemon: #edf7bd;
   --pastel-pink: #ffe1ec;
-  --ink-mint: #0f6b47;
+  --ink-mint: #24683b;
   --ink-peach: #b44d16;
-  --ink-sky: #155a9c;
-  --ink-lemon: #7a5a00;
+  --ink-sky: #2f6f7e;
+  --ink-lemon: #4d5f12;
   --ink-pink: #a3224f;
+
+  --brand-navy: #123458;
+  --brand-teal: #4e8d9c;
+  --brand-mint: #85c79a;
+  --brand-lime: #edf7bd;
 
   --radius-xl: 28px;
   --radius-lg: 22px;
   --radius-md: 16px;
   --radius-sm: 12px;
-  --shadow-soft: 0 1px 2px rgba(30, 27, 75, .04), 0 8px 24px rgba(30, 27, 75, .06);
-  --shadow-lift: 0 2px 4px rgba(30, 27, 75, .05), 0 18px 40px rgba(30, 27, 75, .12);
+  --shadow-soft: 0 1px 2px rgba(18, 52, 88, .04), 0 8px 24px rgba(18, 52, 88, .06);
+  --shadow-lift: 0 2px 4px rgba(18, 52, 88, .05), 0 18px 40px rgba(18, 52, 88, .12);
 }

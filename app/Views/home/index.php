@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../layouts/helpers.php';
 use CampusHub\Core\View;
 
 $events = is_array($events ?? null) ? $events : [];
@@ -157,7 +158,7 @@ $icon = static fn (string $name): string => match ($name) {
                                 <?php if (is_string($poster)) : ?>
                                     <img src="<?= View::escape($poster) ?>" alt="" loading="lazy">
                                 <?php else : ?>
-                                    <span class="lp-event-placeholder" aria-hidden="true"><?= View::escape((string) $event['nama_organisasi']) ?></span>
+                                    <?= ch_poster_placeholder($event) ?>
                                 <?php endif; ?>
                                 <span class="lp-badge"><?= View::escape((string) $event['nama_kategori']) ?></span>
                             </div>
