@@ -46,11 +46,27 @@ final class Response
     public function send(): void
     {
         http_response_code($this->status);
+        header_remove('X-Powered-By');
 
-        foreach ($this->headers as $name => $value) {
+        foreach ($this->headersWithSecurityDefaults() as $name => $value) {
             header($name . ': ' . $value);
         }
 
         echo $this->body;
+    }
+
+    /** @return array<string, string> */
+    public function headersWithSecurityDefaults(): array
+    {
+        $headers = $this->headers;
+        $present = array_change_key_case($headers, CASE_LOWER);
+
+        foreach (SecurityHeaders::defaults() as $name => $value) {
+            if (!array_key_exists(strtolower($name), $present)) {
+                $headers[$name] = $value;
+            }
+        }
+
+        return $headers;
     }
 }

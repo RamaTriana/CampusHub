@@ -6,7 +6,7 @@ namespace CampusHub\Validation;
 
 final class EventInputValidator
 {
-    private const STATUSES = ['Draft', 'Publish', 'Selesai'];
+    private const STATUSES = EVENT_STATUSES;
     private const MYSQL_SIGNED_INT_MAX = 2147483647;
 
     public function validate(array $input, array $references): array

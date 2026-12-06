@@ -2,7 +2,7 @@
 
 $pageTitle = 'Detail Event | ' . APP_NAME;
 $pageCSS = ['dashboard-portals.css'];
-require dirname(__DIR__, 3) . '/includes/student/layout-start.php';
+require dirname(__DIR__, 3) . '/app/Views/layouts/student/layout-start.php';
 $date = strtotime((string) $event['tanggal']);
 $dateLabel = $date === false ? (string) $event['tanggal'] : date('d F Y', $date);
 $registrationStatus = $event['registration_status'] ?? null;
@@ -48,4 +48,4 @@ $registrationStatus = $event['registration_status'] ?? null;
         </div>
     </div>
 </section>
-<?php require dirname(__DIR__, 3) . '/includes/student/layout-end.php'; ?>
+<?php require dirname(__DIR__, 3) . '/app/Views/layouts/student/layout-end.php'; ?>

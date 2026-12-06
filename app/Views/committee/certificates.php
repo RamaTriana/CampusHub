@@ -2,11 +2,31 @@
 
 $pageTitle = 'Sertifikat | ' . APP_NAME;
 $pageCSS = ['dashboard-portals.css'];
-require dirname(__DIR__, 3) . '/includes/committee/layout-start.php';
+require dirname(__DIR__, 3) . '/app/Views/layouts/committee/layout-start.php';
 ?>
 <section class="ch-content ch-admin-page">
     <div class="page-header"><div><h1>Sertifikat</h1><p><?= (int) $total ?> peserta pada event yang ditugaskan. Panitia dapat menerbitkan sertifikat dan mencatat poin SKKM setelah kehadiran terverifikasi.</p></div></div>
     <?php if (is_array($flash ?? null)) : ?><div class="alert alert-<?= \CampusHub\Core\View::escape(strtolower((string) ($flash['type'] ?? 'info'))) ?>"><?= nl2br(\CampusHub\Core\View::escape((string) ($flash['message'] ?? ''))) ?></div><?php endif; ?>
+    <section class="ch-checkin-panel" aria-labelledby="generate-heading">
+        <h2 id="generate-heading">Terbitkan otomatis</h2>
+        <p>Buat sertifikat PDF untuk <strong>semua peserta berstatus Hadir</strong> pada satu event yang belum memiliki sertifikat. Setiap sertifikat mendapat kode verifikasi unik yang bisa dicek siapa pun di <a href="/verify">/verify</a>.</p>
+        <form class="ch-checkin-open" method="post" action="/committee/certificates/generate">
+            <?= \CampusHub\Core\View::csrfField() ?>
+            <label>Event<select class="form-control" name="id_event" required><option value="">Pilih event</option><?php foreach ($events as $event) : ?><option value="<?= (int) $event['id_event'] ?>" <?= (string) $event['id_event'] === $filters['event'] ? 'selected' : '' ?>><?= \CampusHub\Core\View::escape($event['judul']) ?></option><?php endforeach; ?></select></label>
+            <label>Poin SKKM<input class="form-control" type="number" name="skkm_points" min="0" max="999999.99" step="0.01" placeholder="Otomatis dari aturan SKKM"></label>
+            <button class="btn btn-primary" type="submit">Terbitkan untuk semua peserta hadir</button>
+        </form>
+        <p class="ch-panel-sub">Kosongkan poin agar memakai poin yang disetujui admin untuk event itu (berdasarkan kategori dan tingkat).</p>
+    </section>
+    <section class="ch-checkin-panel" aria-labelledby="template-heading">
+        <h2 id="template-heading">Desain sertifikat organisasi</h2>
+        <p>Unggah desain sertifikat organisasimu (JPG mendatar, lebar minimal 1200 px). Nama, judul event, poin SKKM, dan kode verifikasi akan dicetak di atasnya. Sisakan area tengah yang polos.</p>
+        <form class="ch-checkin-open" method="post" action="/committee/certificates/template" enctype="multipart/form-data">
+            <?= \CampusHub\Core\View::csrfField() ?>
+            <label>File template<input class="form-control" type="file" name="template" accept=".jpg,.jpeg,image/jpeg" required></label>
+            <button class="btn btn-outline" type="submit">Simpan template</button>
+        </form>
+    </section>
     <form class="ch-admin-filters" method="get">
         <label>Cari peserta / event<input class="form-control" type="search" name="q" value="<?= \CampusHub\Core\View::escape($filters['q']) ?>" placeholder="Nama, NIM, event"></label>
         <label>Event<select class="form-control" name="event"><option value="">Semua event saya</option><?php foreach ($events as $event) : ?><option value="<?= (int) $event['id_event'] ?>" <?= (string) $event['id_event'] === $filters['event'] ? 'selected' : '' ?>><?= \CampusHub\Core\View::escape($event['judul']) ?></option><?php endforeach; ?></select></label>
@@ -32,6 +52,7 @@ require dirname(__DIR__, 3) . '/includes/committee/layout-start.php';
             <td>
                 <?php if ($certificateStatus === 'Terbit' && $safePdf) : ?>
                     <a class="btn btn-outline btn-sm" href="/certificates/download?id=<?= (int) $item['id_sertifikat'] ?>">Lihat PDF</a>
+                    <?php if (!empty($item['kode_verifikasi'])) : ?><br><small>Kode: <a href="/verify?kode=<?= \CampusHub\Core\View::escape($item['kode_verifikasi']) ?>" data-verify-code="<?= \CampusHub\Core\View::escape($item['kode_verifikasi']) ?>"><?= \CampusHub\Core\View::escape($item['kode_verifikasi']) ?></a></small><?php endif; ?>
                 <?php elseif ($certificateStatus === 'Dicabut') : ?>
                     Sertifikat dicabut
                 <?php elseif ($eligible) : ?>
@@ -57,4 +78,4 @@ require dirname(__DIR__, 3) . '/includes/committee/layout-start.php';
         </nav>
     <?php endif; ?>
 </section>
-<?php require dirname(__DIR__, 3) . '/includes/committee/layout-end.php'; ?>
+<?php require dirname(__DIR__, 3) . '/app/Views/layouts/committee/layout-end.php'; ?>

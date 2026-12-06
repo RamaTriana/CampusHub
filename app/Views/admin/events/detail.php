@@ -2,7 +2,7 @@
 
 $pageTitle = 'Detail Event | ' . APP_NAME;
 $pageCSS = ['admin.css', 'sidebar.css', 'topbar.css', 'tables.css', 'buttons.css'];
-require dirname(__DIR__, 4) . '/includes/admin/layout-start.php';
+require dirname(__DIR__, 4) . '/app/Views/layouts/admin/layout-start.php';
 ?>
 <section class="ch-content ch-admin-page">
     <div class="page-header">
@@ -32,4 +32,4 @@ require dirname(__DIR__, 4) . '/includes/admin/layout-start.php';
         </table>
     </div>
 </section>
-<?php require dirname(__DIR__, 4) . '/includes/admin/layout-end.php'; ?>
+<?php require dirname(__DIR__, 4) . '/app/Views/layouts/admin/layout-end.php'; ?>

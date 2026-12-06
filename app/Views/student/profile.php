@@ -2,7 +2,7 @@
 
 $pageTitle = 'Profil Mahasiswa | ' . APP_NAME;
 $pageCSS = ['dashboard-portals.css'];
-require dirname(__DIR__, 3) . '/includes/student/layout-start.php';
+require dirname(__DIR__, 3) . '/app/Views/layouts/student/layout-start.php';
 $photoFile = basename((string) ($user['foto'] ?? ''));
 $photoPath = dirname(__DIR__, 3) . '/assets/uploads/profile/' . $photoFile;
 $photoUrl = preg_match('/\A[a-zA-Z0-9._-]+\.(?:jpg|jpeg|png)\z/i', $photoFile) === 1 && is_file($photoPath)
@@ -32,4 +32,4 @@ $photoUrl = preg_match('/\A[a-zA-Z0-9._-]+\.(?:jpg|jpeg|png)\z/i', $photoFile) =
         </form>
     </div>
 </section>
-<?php require dirname(__DIR__, 3) . '/includes/student/layout-end.php'; ?>
+<?php require dirname(__DIR__, 3) . '/app/Views/layouts/student/layout-end.php'; ?>

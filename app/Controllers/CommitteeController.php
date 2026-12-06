@@ -9,6 +9,7 @@ use CampusHub\Core\Flash;
 use CampusHub\Core\Request;
 use CampusHub\Core\Response;
 use CampusHub\Core\Session;
+use CampusHub\Models\CertificateModel;
 use CampusHub\Models\CheckinModel;
 use CampusHub\Models\CommitteeCertificateFile;
 use CampusHub\Models\CommitteeDashboardModel;
@@ -118,6 +119,7 @@ final class CommitteeController extends Controller
             'filters' => $filters,
             'events' => $events,
             'exportQuery' => http_build_query(array_filter($filters, static fn (string $value): bool => $value !== '')),
+            'flash' => Flash::pull(),
         ]);
     }
 
@@ -249,6 +251,37 @@ final class CommitteeController extends Controller
         Flash::set($closed ? 'Success' : 'Warning', $closed ? 'Sesi check-in ditutup.' : 'Tidak ada sesi check-in yang terbuka.');
 
         return Response::redirect('/committee/attendance?event=' . $eventId);
+    }
+
+    public function updateRegistration(Request $request): Response
+    {
+        $committeeId = $this->committeeId($request);
+        $registrationId = $this->positiveId($request->post('id_pendaftaran'));
+        $status = $this->queryString($request, 'status');
+        $back = '/committee/participants';
+        if ($committeeId === null || $registrationId === null) {
+            Flash::set('Danger', 'Data pendaftaran tidak valid.');
+            return Response::redirect($back);
+        }
+
+        try {
+            $result = (new CommitteeOperationsModel())->updateRegistrationStatus($committeeId, $registrationId, $status);
+        } catch (mysqli_sql_exception | RuntimeException $exception) {
+            $this->logDatabaseFailure($exception);
+            Flash::set('Danger', 'Status pendaftaran tidak dapat diperbarui.');
+            return Response::redirect($back);
+        }
+        $messages = [
+            'updated' => ['Success', 'Status pendaftaran diperbarui menjadi ' . $status . '.'],
+            'unchanged' => ['Warning', 'Pendaftaran sudah berstatus ' . $status . '.'],
+            'full' => ['Danger', 'Kuota event sudah penuh. Tolak atau batalkan peserta lain dulu.'],
+            'not_found' => ['Danger', 'Pendaftaran tidak ditemukan atau bukan event yang ditugaskan kepada Anda.'],
+            'invalid_status' => ['Danger', 'Status pendaftaran tidak valid.'],
+        ];
+        [$type, $message] = $messages[$result] ?? ['Danger', 'Status pendaftaran tidak dapat diperbarui.'];
+        Flash::set($type, $message);
+
+        return Response::redirect($back);
     }
 
     public function updateAttendance(Request $request): Response
@@ -435,7 +468,7 @@ final class CommitteeController extends Controller
         if (
             $committeeId === null
             || $registrationId === null
-            || preg_match('/\A\d{1,6}(?:\.\d{1,2})?\z/', $points) !== 1
+            || ($points !== '' && preg_match('/\A\d{1,6}(?:\.\d{1,2})?\z/', $points) !== 1)
             || (float) $points > 999999.99
             || $file['error'] !== null
         ) {
@@ -477,6 +510,83 @@ final class CommitteeController extends Controller
         Flash::set('Success', 'Sertifikat dan poin SKKM berhasil diterbitkan.');
 
         return Response::redirect('/committee/certificates');
+    }
+
+    /** Upload the organisation's own certificate artwork (JPEG, landscape). */
+    public function uploadCertificateTemplate(Request $request): Response
+    {
+        $back = '/committee/certificates';
+        $organizationId = filter_var($request->session('organisasi'), FILTER_VALIDATE_INT);
+        if (!is_int($organizationId) || $organizationId < 1) {
+            Flash::set('Danger', 'Akun panitia belum terhubung ke organisasi.');
+            return Response::redirect($back);
+        }
+        $file = $request->file('template');
+        $path = is_array($file) ? (string) ($file['tmp_name'] ?? '') : '';
+        if (!is_array($file) || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file($path)) {
+            Flash::set('Danger', 'Pilih file template JPG.');
+            return Response::redirect($back);
+        }
+        $info = @getimagesize($path);
+        if ((int) ($file['size'] ?? 0) > 3 * 1024 * 1024 || !is_array($info) || $info[2] !== IMAGETYPE_JPEG || $info[0] < 1200 || $info[0] <= $info[1]) {
+            Flash::set('Danger', 'Template harus JPG mendatar (lebar minimal 1200 px), maksimal 3 MB.');
+            return Response::redirect($back);
+        }
+        $name = 'template-' . $organizationId . '-' . bin2hex(random_bytes(6)) . '.jpg';
+        $target = dirname(__DIR__, 2) . '/assets/uploads/sertifikat/' . $name;
+        if (!move_uploaded_file($path, $target)) {
+            Flash::set('Danger', 'Template gagal disimpan.');
+            return Response::redirect($back);
+        }
+        try {
+            (new CommitteeOperationsModel())->setCertificateTemplate($organizationId, $name);
+        } catch (mysqli_sql_exception | RuntimeException $exception) {
+            @unlink($target);
+            $this->logDatabaseFailure($exception);
+            Flash::set('Danger', 'Template gagal disimpan.');
+            return Response::redirect($back);
+        }
+        Flash::set('Success', 'Template sertifikat organisasi disimpan. Sertifikat berikutnya memakai desain ini.');
+
+        return Response::redirect($back);
+    }
+
+    public function generateCertificates(Request $request): Response
+    {
+        $committeeId = $this->committeeId($request);
+        $eventId = $this->positiveId($request->post('id_event'));
+        $points = $this->queryString($request, 'skkm_points');
+        if (
+            $committeeId === null
+            || $eventId === null
+            || preg_match('/\A\d{1,6}(?:\.\d{1,2})?\z/', $points) !== 1
+            || (float) $points > 999999.99
+        ) {
+            Flash::set('Danger', 'Pilih event dan isi poin SKKM yang valid (contoh: 2 atau 2.50).');
+            return Response::redirect('/committee/certificates');
+        }
+
+        try {
+            $result = (new CertificateModel())->generateForEvent($committeeId, $eventId, $points, BASE_URL);
+        } catch (mysqli_sql_exception | RuntimeException $exception) {
+            $this->logDatabaseFailure($exception);
+            Flash::set('Danger', 'Sertifikat tidak dapat dibuat. Tidak ada perubahan yang hilang; coba lagi.');
+            return Response::redirect('/committee/certificates?event=' . $eventId);
+        }
+
+        if ($result['status'] !== 'done') {
+            Flash::set('Danger', 'Event tidak ditemukan atau bukan event yang ditugaskan kepada Anda.');
+            return Response::redirect('/committee/certificates');
+        }
+        $issued = (int) ($result['issued'] ?? 0);
+        Flash::set(
+            $issued > 0 ? 'Success' : 'Warning',
+            $issued > 0
+                ? sprintf('%d sertifikat diterbitkan untuk "%s", masing-masing dengan kode verifikasi.', $issued, $result['judul'] ?? '')
+                : 'Tidak ada peserta hadir yang belum memiliki sertifikat pada event ini.'
+        );
+
+        return Response::redirect('/committee/certificates?event=' . $eventId);
     }
 
     public function profile(Request $request): Response

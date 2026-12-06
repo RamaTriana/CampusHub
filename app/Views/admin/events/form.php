@@ -12,7 +12,7 @@ if (in_array($posterFilename, ['.', '..'], true)) {
 $categories = $references['categories'] ?? [];
 $organizations = $references['organizations'] ?? [];
 $committees = $references['committees'] ?? [];
-require dirname(__DIR__, 4) . '/includes/admin/layout-start.php';
+require dirname(__DIR__, 4) . '/app/Views/layouts/admin/layout-start.php';
 ?>
 
         <section class="ch-content ch-admin-page">
@@ -161,7 +161,7 @@ require dirname(__DIR__, 4) . '/includes/admin/layout-start.php';
                         <label class="form-label" for="status">Status</label>
                         <?php $eventStatus = is_array($event) ? (string) ($event['status'] ?? 'Draft') : 'Draft'; ?>
                         <select class="form-control" id="status" name="status" required>
-                            <?php foreach (['Draft', 'Publish', 'Selesai'] as $status) : ?>
+                            <?php foreach (EVENT_STATUSES as $status) : ?>
                                 <option value="<?= \CampusHub\Core\View::escape($status) ?>" <?= $eventStatus === $status ? 'selected' : '' ?>>
                                     <?= \CampusHub\Core\View::escape($status) ?>
                                 </option>
@@ -201,4 +201,4 @@ require dirname(__DIR__, 4) . '/includes/admin/layout-start.php';
             </div>
         </section>
 
-<?php require dirname(__DIR__, 4) . '/includes/admin/layout-end.php'; ?>
+<?php require dirname(__DIR__, 4) . '/app/Views/layouts/admin/layout-end.php'; ?>

@@ -1,0 +1,17 @@
+{
+  // GitHub Codespaces: PHP + Apache + MySQL with an HTTPS address, so the
+  // in-app QR scanner (camera) works from a phone. See docs/codespaces.md.
+  "name": "CampusHub",
+  "dockerComposeFile": ["../docker-compose.yml", "docker-compose.codespaces.yml"],
+  "service": "app",
+  "workspaceFolder": "/var/www/html",
+  "shutdownAction": "stopCompose",
+  "forwardPorts": [80],
+  "portsAttributes": {
+    "80": { "label": "CampusHub", "onAutoForward": "openBrowser" }
+  },
+  "postStartCommand": "bash .devcontainer/setup.sh",
+  "customizations": {
+    "codespaces": { "openFiles": ["docs/codespaces.md"] }
+  }
+}

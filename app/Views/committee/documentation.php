@@ -2,7 +2,7 @@
 
 $pageTitle = 'Dokumentasi | ' . APP_NAME;
 $pageCSS = ['dashboard-portals.css'];
-require dirname(__DIR__, 3) . '/includes/committee/layout-start.php';
+require dirname(__DIR__, 3) . '/app/Views/layouts/committee/layout-start.php';
 ?>
 <section class="ch-content ch-admin-page">
     <div class="page-header"><div><h1>Dokumentasi</h1><p><?= (int) $total ?> dokumentasi untuk event yang ditugaskan kepada Anda.</p></div></div>
@@ -49,7 +49,7 @@ require dirname(__DIR__, 3) . '/includes/committee/layout-start.php';
                 <label>Ganti foto (opsional)<input class="form-control" type="file" name="foto" accept=".jpg,.jpeg,.png,image/jpeg,image/png"></label>
                 <button class="btn btn-primary btn-sm" type="submit">Simpan perubahan</button>
             </form></td>
-            <td><form method="post" action="/committee/documentation/delete" onsubmit="return confirm('Hapus dokumentasi ini?')">
+            <td><form method="post" action="/committee/documentation/delete" data-confirm="Hapus dokumentasi ini?">
                 <?= \CampusHub\Core\View::csrfField() ?><input type="hidden" name="id_dokumentasi" value="<?= (int) $item['id_dokumentasi'] ?>">
                 <button class="btn btn-warning btn-sm" type="submit">Hapus</button>
             </form></td>
@@ -64,4 +64,4 @@ require dirname(__DIR__, 3) . '/includes/committee/layout-start.php';
         </nav>
     <?php endif; ?>
 </section>
-<?php require dirname(__DIR__, 3) . '/includes/committee/layout-end.php'; ?>
+<?php require dirname(__DIR__, 3) . '/app/Views/layouts/committee/layout-end.php'; ?>

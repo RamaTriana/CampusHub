@@ -2,7 +2,7 @@
 
 $pageTitle = 'Kategori Event | ' . APP_NAME;
 $pageCSS = ['admin.css', 'sidebar.css', 'topbar.css', 'tables.css', 'buttons.css', 'alerts.css'];
-require dirname(__DIR__, 4) . '/includes/admin/layout-start.php';
+require dirname(__DIR__, 4) . '/app/Views/layouts/admin/layout-start.php';
 ?>
 
         <section class="ch-content ch-admin-page">
@@ -72,4 +72,4 @@ require dirname(__DIR__, 4) . '/includes/admin/layout-start.php';
             </div>
         </section>
 
-<?php require dirname(__DIR__, 4) . '/includes/admin/layout-end.php'; ?>
+<?php require dirname(__DIR__, 4) . '/app/Views/layouts/admin/layout-end.php'; ?>

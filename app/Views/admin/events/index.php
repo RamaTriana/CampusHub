@@ -2,7 +2,7 @@
 
 $pageTitle = 'Event | ' . APP_NAME;
 $pageCSS = ['admin.css', 'sidebar.css', 'topbar.css', 'tables.css', 'buttons.css', 'alerts.css'];
-require dirname(__DIR__, 4) . '/includes/admin/layout-start.php';
+require dirname(__DIR__, 4) . '/app/Views/layouts/admin/layout-start.php';
 $filters = $filters ?? ['q' => '', 'status' => '', 'category' => '', 'organization' => '', 'from' => '', 'to' => '', 'sort' => ''];
 $references = $references ?? ['categories' => [], 'organizations' => []];
 $total = $total ?? count($events);
@@ -36,7 +36,7 @@ $queryString = http_build_query(array_filter($filters, static fn (string $value)
                 <label>Status
                     <select class="form-control" name="status">
                         <option value="">Semua status</option>
-                        <?php foreach (['Draft', 'Publish', 'Selesai'] as $status) : ?>
+                        <?php foreach (EVENT_STATUSES as $status) : ?>
                             <option value="<?= $status ?>" <?= $filters['status'] === $status ? 'selected' : '' ?>><?= $status ?></option>
                         <?php endforeach; ?>
                     </select>
@@ -167,4 +167,4 @@ $queryString = http_build_query(array_filter($filters, static fn (string $value)
             <?php endif; ?>
         </section>
 
-<?php require dirname(__DIR__, 4) . '/includes/admin/layout-end.php'; ?>
+<?php require dirname(__DIR__, 4) . '/app/Views/layouts/admin/layout-end.php'; ?>

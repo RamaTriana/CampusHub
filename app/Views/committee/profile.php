@@ -2,7 +2,7 @@
 
 $pageTitle = 'Profil Panitia | ' . APP_NAME;
 $pageCSS = ['dashboard-portals.css'];
-require dirname(__DIR__, 3) . '/includes/committee/layout-start.php';
+require dirname(__DIR__, 3) . '/app/Views/layouts/committee/layout-start.php';
 ?>
 <section class="ch-content ch-admin-page">
     <div class="page-header"><div><h1>Profil Panitia</h1><p>Data akun sendiri. Role dan organisasi ditetapkan Admin.</p></div></div>
@@ -24,4 +24,4 @@ require dirname(__DIR__, 3) . '/includes/committee/layout-start.php';
         </form>
     </div>
 </section>
-<?php require dirname(__DIR__, 3) . '/includes/committee/layout-end.php'; ?>
+<?php require dirname(__DIR__, 3) . '/app/Views/layouts/committee/layout-end.php'; ?>

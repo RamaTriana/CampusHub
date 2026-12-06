@@ -35,6 +35,7 @@ final class StudentController extends Controller
             'stats' => $data['stats'],
             'events' => $data['events'],
             'registrations' => $data['registrations'],
+            'categories' => $data['categories'] ?? [],
         ]);
     }
 
@@ -197,6 +198,55 @@ final class StudentController extends Controller
 
     private const CHECKIN_MAX_FAILURES = 5;
     private const CHECKIN_WINDOW_SECONDS = 600;
+
+    public function organizations(Request $request): Response
+    {
+        try {
+            $organizations = (new StudentOperationsModel())->organizations();
+        } catch (mysqli_sql_exception | RuntimeException $exception) {
+            $this->logDatabaseFailure($exception);
+            return Response::text('Data organisasi sedang tidak tersedia.', 503);
+        }
+
+        return $this->view('student/organizations', $this->layoutData($request, 'organizations') + [
+            'organizations' => $organizations,
+        ]);
+    }
+
+    public function organizationDetail(Request $request): Response
+    {
+        $organizationId = $this->positiveId($request->input('id'));
+        if ($organizationId === null) {
+            return Response::redirect('/student/organizations');
+        }
+        try {
+            $data = (new StudentOperationsModel())->organization($organizationId);
+        } catch (mysqli_sql_exception | RuntimeException $exception) {
+            $this->logDatabaseFailure($exception);
+            return Response::text('Data organisasi sedang tidak tersedia.', 503);
+        }
+        if ($data === null) {
+            return Response::text('Organisasi tidak ditemukan.', 404);
+        }
+
+        return $this->view('student/organization-detail', $this->layoutData($request, 'organizations') + $data);
+    }
+
+    public function attendance(Request $request): Response
+    {
+        $studentId = $this->studentId($request);
+        if ($studentId === null) {
+            return Response::text('Identitas akun mahasiswa tidak valid. Silakan login kembali.', 403);
+        }
+        try {
+            $history = (new StudentOperationsModel())->attendanceHistory($studentId);
+        } catch (mysqli_sql_exception | RuntimeException $exception) {
+            $this->logDatabaseFailure($exception);
+            return Response::text('Riwayat kehadiran sedang tidak tersedia.', 503);
+        }
+
+        return $this->view('student/attendance', $this->layoutData($request, 'attendance') + ['history' => $history]);
+    }
 
     public function checkinForm(Request $request): Response
     {

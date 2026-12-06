@@ -27,7 +27,7 @@ final class CommitteeOperationsModel
             $term = '%' . $search . '%';
             array_push($values, $term, $term, $term);
         }
-        if (in_array($filters['status'] ?? '', ['Draft', 'Publish', 'Selesai'], true)) {
+        if (in_array($filters['status'] ?? '', EVENT_STATUSES, true)) {
             $conditions[] = 'e.status = ?';
             $values[] = $filters['status'];
         }
@@ -83,6 +83,24 @@ final class CommitteeOperationsModel
         )->fetch_assoc();
 
         return is_array($event) ? $event : null;
+    }
+
+    public function setCertificateTemplate(int $organizationId, string $filename): void
+    {
+        $old = PreparedQuery::execute(
+            $this->connection,
+            'SELECT template_sertifikat FROM organisasi WHERE id_organisasi = ?',
+            [$organizationId]
+        )->fetch_assoc();
+        PreparedQuery::execute(
+            $this->connection,
+            'UPDATE organisasi SET template_sertifikat = ? WHERE id_organisasi = ?',
+            [$filename, $organizationId]
+        );
+        $previous = basename((string) ($old['template_sertifikat'] ?? ''));
+        if ($previous !== '' && $previous !== $filename && str_starts_with($previous, 'template-')) {
+            @unlink(dirname(__DIR__, 2) . '/assets/uploads/sertifikat/' . $previous);
+        }
     }
 
     public function eventOptions(int $committeeId): array
@@ -223,6 +241,62 @@ final class CommitteeOperationsModel
              ORDER BY e.tanggal ASC, e.id_event DESC',
             array_merge([STATUS_APPROVED], $values)
         )->fetch_all(MYSQLI_ASSOC);
+    }
+
+    /**
+     * Approve, reject or reset a registration on one of the committee's own
+     * events. Approving re-checks the quota inside the transaction so two
+     * panitia clicking at once cannot overfill an event.
+     */
+    public function updateRegistrationStatus(int $committeeId, int $registrationId, string $status): string
+    {
+        if (!in_array($status, [STATUS_PENDING, STATUS_APPROVED, STATUS_REJECTED], true)) {
+            return 'invalid_status';
+        }
+
+        $this->connection->begin_transaction();
+        try {
+            $row = PreparedQuery::execute(
+                $this->connection,
+                'SELECT p.id_pendaftaran, p.status, e.id_event, e.kuota
+                 FROM pendaftaran p
+                 INNER JOIN event e ON e.id_event = p.id_event
+                 WHERE p.id_pendaftaran = ? AND e.id_panitia = ?
+                 FOR UPDATE',
+                [$registrationId, $committeeId]
+            )->fetch_assoc();
+            if (!is_array($row)) {
+                $this->connection->rollback();
+                return 'not_found';
+            }
+            if ($row['status'] === $status) {
+                $this->connection->rollback();
+                return 'unchanged';
+            }
+            if ($status === STATUS_APPROVED) {
+                $approved = PreparedQuery::execute(
+                    $this->connection,
+                    'SELECT COUNT(*) AS total FROM pendaftaran WHERE id_event = ? AND status = ? FOR UPDATE',
+                    [(int) $row['id_event'], STATUS_APPROVED]
+                )->fetch_assoc();
+                if ((int) ($approved['total'] ?? 0) >= (int) $row['kuota']) {
+                    $this->connection->rollback();
+                    return 'full';
+                }
+            }
+
+            PreparedQuery::execute(
+                $this->connection,
+                'UPDATE pendaftaran SET status = ? WHERE id_pendaftaran = ?',
+                [$status, $registrationId]
+            );
+            $this->connection->commit();
+
+            return 'updated';
+        } catch (\Throwable $exception) {
+            $this->connection->rollback();
+            throw $exception;
+        }
     }
 
     public function updateAttendance(int $committeeId, int $registrationId, string $status): string
@@ -443,7 +517,7 @@ final class CommitteeOperationsModel
                     p.id_pendaftaran,
                     COALESCE(k.status_hadir, \'Belum diperiksa\') AS status_hadir,
                     s.id_sertifikat, s.status AS status_sertifikat,
-                    s.file_sertifikat, s.tanggal_upload, s.skkm_points
+                    s.file_sertifikat, s.tanggal_upload, s.skkm_points, s.kode_verifikasi
              FROM pendaftaran p
              INNER JOIN event e ON e.id_event = p.id_event
              INNER JOIN users u ON u.id_user = p.id_user

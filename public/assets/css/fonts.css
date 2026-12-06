@@ -1,0 +1,57 @@
+/* Self-hosted Plus Jakarta Sans (SIL Open Font License, see
+   fonts/OFL-PlusJakartaSans.txt): friendly, rounded, made in Jakarta. */
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("../fonts/plus-jakarta-sans.woff") format("woff");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Design tokens: navy #123458, teal #4E8D9C, mint #85C79A, lime #EDF7BD. */
+:root {
+  --ch-primary: #123458;            /* navy: headings, dark tiles, main buttons */
+  --ch-primary-container: #e2efec;  /* teal tint */
+  --ch-on-primary: #ffffff;
+  --ch-secondary: #2f6f7e;          /* deep teal (from #4E8D9C, AA on white) */
+  --ch-secondary-container: #d3e7e8;
+  --ch-tertiary: #b44d16;           /* warm text on peach */
+  --ch-tertiary-container: #ffe4d2;
+  --ch-amber: #ffc44d;
+  --ch-error: #d92d4b;
+  --ch-error-container: #ffe1e6;
+  --ch-surface: #f3f6f0;            /* page */
+  --ch-surface-low: #e8eee5;
+  --ch-surface-high: #dde7de;
+  --ch-card: #ffffff;
+  --ch-outline: #cfdbd2;
+  --ch-outline-soft: #e3ebe2;
+  --ch-text: #123458;
+  --ch-text-soft: #4f6170;
+  --ch-font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* pastel tiles */
+  --pastel-lilac: #e2efec;
+  --pastel-mint: #dcefe1;
+  --pastel-peach: #ffe4d2;
+  --pastel-sky: #dcebef;
+  --pastel-lemon: #edf7bd;
+  --pastel-pink: #ffe1ec;
+  --ink-mint: #24683b;
+  --ink-peach: #b44d16;
+  --ink-sky: #2f6f7e;
+  --ink-lemon: #4d5f12;
+  --ink-pink: #a3224f;
+
+  --brand-navy: #123458;
+  --brand-teal: #4e8d9c;
+  --brand-mint: #85c79a;
+  --brand-lime: #edf7bd;
+
+  --radius-xl: 28px;
+  --radius-lg: 22px;
+  --radius-md: 16px;
+  --radius-sm: 12px;
+  --shadow-soft: 0 1px 2px rgba(18, 52, 88, .04), 0 8px 24px rgba(18, 52, 88, .06);
+  --shadow-lift: 0 2px 4px rgba(18, 52, 88, .05), 0 18px 40px rgba(18, 52, 88, .12);
+}

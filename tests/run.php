@@ -97,6 +97,47 @@ $assert(
     'verification codes are formatted XXXX-XXXX-XXXX and parsed leniently'
 );
 
+// --- Generated certificate PDF (issue #10) ---
+$samplePdf = \CampusHub\Models\CertificatePdf::render([
+    'nama' => 'Budi (Ketua) \\ Santoso',
+    'judul' => str_repeat('Workshop Panjang Sekali ', 12),
+    'organisasi' => 'Himpunan Mahasiswa',
+    'tanggal' => '2026-12-05',
+    'skkm' => '2,00',
+    'kode' => 'K7M2-QX9P-ZT4H',
+    'verify_url' => 'http://campushub.test/verify?kode=K7M2-QX9P-ZT4H',
+]);
+preg_match('/startxref\n(\d+)\n%%EOF\n\z/', $samplePdf, $startXref);
+preg_match_all('/^(\d{10}) 00000 n $/m', $samplePdf, $xrefOffsets);
+$offsetsPointAtObjects = $xrefOffsets[1] !== [];
+foreach ($xrefOffsets[1] as $index => $offset) {
+    $offsetsPointAtObjects = $offsetsPointAtObjects && str_starts_with(substr($samplePdf, (int) $offset), ($index + 1) . ' 0 obj');
+}
+$assert(
+    str_starts_with($samplePdf, '%PDF-1.4')
+        && isset($startXref[1]) && str_starts_with(substr($samplePdf, (int) $startXref[1]), 'xref')
+        && $offsetsPointAtObjects,
+    'certificate PDF has a valid header, cross-reference table and trailer'
+);
+$assert(
+    str_contains($samplePdf, '(Budi \\(Ketua\\) \\\\ Santoso)')
+        && str_contains($samplePdf, 'K7M2-QX9P-ZT4H')
+        && str_contains($samplePdf, '5 Desember 2026'),
+    'certificate PDF escapes special characters and prints the code and Indonesian date'
+);
+$wrappedTitle = \CampusHub\Models\CertificatePdf::wrap(str_repeat('Workshop Panjang Sekali ', 12), true, 18, 680);
+$assert(
+    count($wrappedTitle) > 1
+        && array_filter($wrappedTitle, static fn (string $line): bool => \CampusHub\Models\CertificatePdf::width($line, true, 18) > 680) === []
+        && \CampusHub\Models\CertificatePdf::fit(str_repeat('Nama Sangat Panjang ', 8), true, 30, 700)['size'] < 30,
+    'certificate text wraps long titles and shrinks long names to fit the page'
+);
+$assert(
+    \CampusHub\Models\CertificatePdf::date('2026-12-05') === '5 Desember 2026'
+        && \CampusHub\Models\CertificatePdf::date('bukan-tanggal') === 'bukan-tanggal',
+    'certificate dates are written in Indonesian and invalid dates are left as is'
+);
+
 // --- Seeder helpers (issue #6) ---
 require_once __DIR__ . '/../scripts/seed-lib.php';
 $seedArgs = campushub_seed_parse_args(['seed.php', '--demo', '--bogus']);
@@ -298,9 +339,12 @@ $router = $makeRouter();
 $router->get('/page', $handler, ['csrf']);
 $assert($router->dispatch(new Request('GET', '/page'))->status() === 200, 'CSRF middleware allows safe GET');
 
-$renderedView = \CampusHub\Core\View::render('home/index', ['title' => '<CampusHub>']);
+$renderedView = \CampusHub\Core\View::render('home/index', ['events' => [[
+    'id_event' => 7, 'judul' => '<CampusHub>', 'tanggal' => '2030-01-02', 'jam' => '09:00:00', 'lokasi' => 'Aula',
+    'kuota' => 10, 'nama_organisasi' => 'BEM', 'nama_kategori' => 'Seminar',
+]]]);
 $assert(
-    str_contains($renderedView, '&lt;CampusHub&gt;'),
+    str_contains($renderedView, '&lt;CampusHub&gt;') && !str_contains($renderedView, '<CampusHub>'),
     'view renders and escapes dynamic HTML'
 );
 $categoryXssView = \CampusHub\Core\View::render('admin/categories/index', [
@@ -1144,7 +1188,7 @@ $assert(
         && str_contains($committeeDashboard->body(), '/public/assets/css/dashboard-portals.css'),
     'committee dashboard renders scoped operations, shared navigation, and database-backed summary'
 );
-$committeeSidebar = file_get_contents(dirname(__DIR__) . '/includes/committee/sidebar.php');
+$committeeSidebar = file_get_contents(dirname(__DIR__) . '/app/Views/layouts/committee/sidebar.php');
 $committeeRoutes = file_get_contents(dirname(__DIR__) . '/routes/web.php');
 $committeeOperationsModel = file_get_contents(dirname(__DIR__) . '/app/Models/CommitteeOperationsModel.php');
 $assert(
@@ -1224,11 +1268,11 @@ $studentOperationsSource = file_get_contents(dirname(__DIR__) . '/app/Models/Stu
 $assert(
     is_string($studentDashboardTemplate)
         && is_string($studentOperationsSource)
-        && str_contains($studentDashboardTemplate, 'ch-student-event-cards')
+        && str_contains($studentDashboardTemplate, 'ch-event-grid')
         && str_contains($studentDashboardTemplate, 'poster_url')
-        && str_contains($studentDashboardTemplate, 'deskripsi')
+        && str_contains($studentDashboardTemplate, 'remaining')
         && str_contains($studentOperationsSource, "'available_only' => true"),
-    'Student dashboard shows database-backed event posters/descriptions and only events with open slots'
+    'Student dashboard shows database-backed event posters, remaining seats and only events with open slots'
 );
 $committeeProtectedPaths = [
     '/committee/events',
@@ -1342,7 +1386,7 @@ $assert(
     'admin dashboard links only to available administration modules and logout'
 );
 $assert(
-    str_contains($adminDashboardHtml, 'ch-admin-stats')
+    str_contains($adminDashboardHtml, 'ch-bento')
         && str_contains($adminDashboardHtml, 'href="/admin/users"')
         && str_contains($adminDashboardHtml, 'href="/admin/reports/export"'),
     'admin dashboard renders database-backed analytics and operational shortcuts'
@@ -1368,7 +1412,7 @@ foreach ([
     if ($dashboardRole === ROLE_STUDENT) {
         $assert(
             str_contains($roleDashboardHtml, '/public/assets/css/dashboard-portals.css')
-                && str_contains($roleDashboardHtml, 'class="ch-sidebar')
+                && str_contains($roleDashboardHtml, 'class="ch-studentbar')
                 && str_contains($roleDashboardHtml, 'Pendaftaran terbaru')
                 && str_contains($roleDashboardHtml, $honestState),
             'Mahasiswa dashboard renders shared CampusHub navigation and database-backed event activity'
@@ -1424,7 +1468,7 @@ foreach ($dashboardRoleRoutes as $role => $path) {
     );
 }
 
-$studentSidebar = file_get_contents(dirname(__DIR__) . '/includes/student/sidebar.php');
+$studentSidebar = file_get_contents(dirname(__DIR__) . '/app/Views/layouts/student/sidebar.php');
 $studentRoutes = file_get_contents(dirname(__DIR__) . '/routes/web.php');
 $studentOperationsModel = file_get_contents(dirname(__DIR__) . '/app/Models/StudentOperationsModel.php');
 $assert(
@@ -1491,7 +1535,7 @@ $assert(
     !str_contains($adminDashboardHtml, 'href="#"'),
     'admin dashboard contains no placeholder navigation links'
 );
-$adminSidebar = file_get_contents(dirname(__DIR__) . '/includes/admin/sidebar.php');
+$adminSidebar = file_get_contents(dirname(__DIR__) . '/app/Views/layouts/admin/sidebar.php');
 $assert(
     is_string($adminSidebar)
         && str_contains($adminSidebar, 'href="/admin/event/"')
@@ -1504,13 +1548,13 @@ $assert(
 $projectRoot = dirname(__DIR__);
 $assert(
     is_file($projectRoot . '/public/assets/css/style.css')
-        && is_file($projectRoot . '/public/assets/js/login.js')
+        && is_file($projectRoot . '/public/assets/js/auth.js')
         && is_file($projectRoot . '/public/assets/images/logo.png')
         && is_file($projectRoot . '/public/index.php')
         && !is_file($projectRoot . '/admin/dashboard.php')
-        && is_file($projectRoot . '/admin/event/index.php')
-        && is_file($projectRoot . '/admin/kategori/index.php')
-        && is_file($projectRoot . '/admin/organisasi/index.php')
+        && !is_dir($projectRoot . '/admin')
+        && !is_dir($projectRoot . '/includes')
+        && is_file($projectRoot . '/app/Views/layouts/head.php')
         && !is_dir($projectRoot . '/student')
         && !is_dir($projectRoot . '/committee')
         && !is_dir($projectRoot . '/configs')
@@ -1518,7 +1562,7 @@ $assert(
         && !is_dir($projectRoot . '/assets/js')
         && !is_dir($projectRoot . '/assets/img')
         && is_dir($projectRoot . '/assets/uploads'),
-    'public entry point and assets are canonical while role adapters and uploads retain intended locations'
+    'public entry point, layouts and assets are canonical; legacy adapter folders are gone'
 );
 $publicEntrypoint = file_get_contents($projectRoot . '/public/index.php');
 $rootEntrypoint = file_get_contents($projectRoot . '/index.php');
@@ -1532,22 +1576,9 @@ $assert(
         && !str_contains($rootEntrypoint, '/app/bootstrap.php'),
     'public/index.php is the MVC front controller and root index is only a compatibility entry point'
 );
-$legacyAdminAdapters = [
-    'admin/event/index.php',
-    'admin/kategori/index.php',
-    'admin/organisasi/index.php',
-];
-$adaptersUsePublicEntryPoint = true;
-foreach ($legacyAdminAdapters as $legacyAdminAdapter) {
-    $adapter = file_get_contents($projectRoot . '/' . $legacyAdminAdapter);
-    if (!is_string($adapter) || !str_contains($adapter, '/public/index.php')) {
-        $adaptersUsePublicEntryPoint = false;
-        break;
-    }
-}
 $assert(
-    $adaptersUsePublicEntryPoint,
-    'remaining Admin adapters forward directly to the MVC public entry point'
+    !is_file($projectRoot . '/config/session.php') && !is_file($projectRoot . '/public/assets/js/app.js'),
+    'dead files (legacy session bootstrap, empty scripts) are removed'
 );
 $adminLayoutViews = [
     'app/Views/admin/categories/index.php',
@@ -1561,19 +1592,19 @@ $usesSharedAdminLayout = true;
 foreach ($adminLayoutViews as $adminLayoutView) {
     $template = file_get_contents($projectRoot . '/' . $adminLayoutView);
     if (!is_string($template)
-        || !str_contains($template, '/includes/admin/layout-start.php')
-        || !str_contains($template, '/includes/admin/layout-end.php')) {
+        || !str_contains($template, '/app/Views/layouts/admin/layout-start.php')
+        || !str_contains($template, '/app/Views/layouts/admin/layout-end.php')) {
         $usesSharedAdminLayout = false;
         break;
     }
 }
 $assert($usesSharedAdminLayout, 'Admin CRUD views use one shared shell layout');
 $adminDashboardTemplate = file_get_contents($projectRoot . '/app/Views/dashboard/admin.php');
-$adminLayoutStart = file_get_contents($projectRoot . '/includes/admin/layout-start.php');
+$adminLayoutStart = file_get_contents($projectRoot . '/app/Views/layouts/admin/layout-start.php');
 $adminDashboardUsesSharedChrome = is_string($adminDashboardTemplate)
-    && str_contains($adminDashboardTemplate, '/includes/admin/sidebar.php')
-    && str_contains($adminDashboardTemplate, '/includes/admin/topbar.php')
-    && str_contains($adminDashboardTemplate, '/includes/admin/footer.php');
+    && str_contains($adminDashboardTemplate, '/app/Views/layouts/admin/sidebar.php')
+    && str_contains($adminDashboardTemplate, '/app/Views/layouts/admin/topbar.php')
+    && str_contains($adminDashboardTemplate, '/app/Views/layouts/admin/footer.php');
 $adminCrudUsesDashboardTheme = is_string($adminLayoutStart)
     && str_contains($adminLayoutStart, 'ch-dashboard ch-dashboard--admin')
     && str_contains($adminLayoutStart, 'dashboard-portals.css');
@@ -1607,8 +1638,8 @@ $authPage = $authRouter->dispatch(new Request('GET', '/login'));
 $assert(
     $authPage->status() === 200
         && str_contains($authPage->body(), 'name="_csrf_token"')
-        && str_contains($authPage->body(), '/public/assets/css/login.css'),
-    'MVC login page renders CSRF field and existing stylesheet'
+        && str_contains($authPage->body(), '/public/assets/css/auth.css'),
+    'MVC login page renders CSRF field and the auth stylesheet'
 );
 $legacyLoginPage = $authRouter->dispatch(new Request('GET', '/login.php'));
 $assert($legacyLoginPage->status() === 200, 'legacy login URL remains routed without a PHP adapter');
@@ -1866,7 +1897,130 @@ $assert(
     'committee cannot open a check-in session without choosing an event'
 );
 
-$expectedTests = 192;
+// --- Certificate verification and generation routes (issue #10); no database needed ---
+$verifyForm = $checkinRouter->dispatch(new Request('GET', '/verify', [], [], []));
+$assert(
+    $verifyForm->status() === 200
+        && str_contains($verifyForm->body(), 'name="kode"')
+        && ($verifyForm->headers()['X-Robots-Tag'] ?? '') === 'noindex'
+        && ($verifyForm->headers()['Cache-Control'] ?? '') === 'no-store',
+    'public verification page needs no login and is not cached or indexed'
+);
+$verifyMalformed = $checkinRouter->dispatch(new Request('GET', '/verify', ['kode' => '<script>abc'], [], []));
+$assert(
+    $verifyMalformed->status() === 200
+        && str_contains($verifyMalformed->body(), 'Format kode tidak valid')
+        && !str_contains($verifyMalformed->body(), '<script>abc'),
+    'verification rejects malformed codes before the database and escapes the input'
+);
+$generateInvalid = $checkinRouter->dispatch(new Request(
+    'POST',
+    '/committee/certificates/generate',
+    [],
+    ['_csrf_token' => $checkinCsrf, 'id_event' => '1', 'skkm_points' => '-5'],
+    $checkinCommitteeSession
+));
+$generateInvalidFlash = \CampusHub\Core\Flash::pull();
+$assert(
+    $generateInvalid->status() === 302
+        && ($generateInvalidFlash['type'] ?? null) === 'Danger',
+    'bulk certificate generation rejects invalid SKKM points before the database'
+);
+
+// --- M3: public landing page -------------------------------------------------
+$landingGuest = $checkinRouter->dispatch(new Request('GET', '/'));
+$landingBody = $landingGuest->body();
+$assert(
+    $landingGuest->status() === 200
+        && str_contains($landingBody, 'id="campus-canvas"')
+        && str_contains($landingBody, '/public/assets/js/landing/campus-scene.js')
+        && str_contains($landingBody, 'action="/verify"')
+        && str_contains($landingBody, 'href="/register"')
+        && is_file(dirname(__DIR__) . '/public/assets/vendor/three/three.module.min.js'),
+    'landing page is public, ships the local Three.js scene, verify form and sign-up link'
+);
+$landingStudent = $checkinRouter->dispatch(new Request('GET', '/', [], [], ['is_login' => true, 'user_id' => 5, 'role' => ROLE_STUDENT]));
+$assert(
+    $landingStudent->status() === 200
+        && str_contains($landingStudent->body(), 'href="/student/dashboard"'),
+    'signed-in visitors see a link back to their own dashboard on the landing page'
+);
+$loginPage = $checkinRouter->dispatch(new Request('GET', '/login'));
+$registerPage = $checkinRouter->dispatch(new Request('GET', '/register'));
+$assert(
+    str_contains($loginPage->body(), 'autocomplete="current-password"')
+        && !str_contains($loginPage->body(), 'href="#"')
+        && str_contains($registerPage->body(), 'minlength="8"')
+        && str_contains($registerPage->body(), 'enctype="multipart/form-data"'),
+    'auth pages use correct autocomplete, no dead links, and client hints that match server rules'
+);
+
+// --- M3.2: feature coverage from the CampusHub spec ----------------------------
+$specRoutes = [];
+foreach ($checkinRouter->routes() as $route) {
+    $specRoutes[$route['method'] . ' ' . $route['path']] = $route['middleware'];
+}
+$assert(
+    in_array('csrf', $specRoutes['POST /committee/participants/status'] ?? [], true)
+        && in_array('role', $specRoutes['POST /committee/participants/status'] ?? [], true)
+        && in_array('role', $specRoutes['GET /student/organizations'] ?? [], true)
+        && in_array('role', $specRoutes['GET /student/organizations/detail'] ?? [], true)
+        && in_array('role', $specRoutes['GET /student/attendance'] ?? [], true),
+    'spec routes: registration approval (panitia), organisations and attendance history (mahasiswa) are protected'
+);
+$committeeModelSource = (string) file_get_contents(dirname(__DIR__) . '/app/Models/CommitteeOperationsModel.php');
+$assert(
+    str_contains($committeeModelSource, 'function updateRegistrationStatus')
+        && str_contains($committeeModelSource, "return 'full';")
+        && str_contains($committeeModelSource, 'e.id_panitia = ?'),
+    'registration approval is scoped to the panitia\'s own events and re-checks the quota'
+);
+$assert(
+    is_file(dirname(__DIR__) . '/public/assets/vendor/qrcode/qrcode.js')
+        && is_file(dirname(__DIR__) . '/public/assets/js/checkin-qr.js')
+        && str_contains((string) file_get_contents(dirname(__DIR__) . '/app/Views/committee/attendance.php'), 'data-qr-code')
+        && str_contains((string) file_get_contents(dirname(__DIR__) . '/docs/sql/migrations/003-event-cancelled-status.sql'), 'Dibatalkan'),
+    'check-in sessions show a scannable QR code and events can be cancelled'
+);
+
+// --- M3.3: proposals, SKKM, certificate templates ---------------------------------
+$m4 = (string) file_get_contents(dirname(__DIR__) . '/docs/sql/migrations/004-proposals-venues-skkm.sql');
+$schemaSql = (string) file_get_contents(dirname(__DIR__) . '/database.sql');
+$assert(
+    in_array('Berlangsung', EVENT_STATUSES, true) && in_array('Diajukan', EVENT_STATUSES, true)
+        && str_contains($m4, 'CREATE TABLE IF NOT EXISTS gedung') && str_contains($m4, 'aturan_skkm')
+        && str_contains($schemaSql, 'template_sertifikat') && str_contains($schemaSql, "'Berlangsung'")
+        && is_file(dirname(__DIR__) . '/scripts/migrate.php'),
+    'schema and migration 004 add venues, SKKM rules, proposal fields and ongoing status'
+);
+$jpeg = (string) base64_decode('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAtAEADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD0miiisigooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP/Z'); // tiny JPEG, no GD needed
+$templated = \CampusHub\Models\CertificatePdf::render([
+    'nama' => 'Ayu', 'judul' => 'Seminar', 'organisasi' => 'HMJ TI', 'tanggal' => '2026-12-01',
+    'skkm' => '5', 'kode' => 'K7M2-QX9P-ZT4H', 'verify_url' => 'http://x/verify', 'background' => $jpeg,
+]);
+$assert(
+    str_starts_with($templated, '%PDF-1.4') && str_contains($templated, '/Filter /DCTDecode')
+        && str_contains($templated, '/XObject << /Im1 8 0 R >>') && str_contains($templated, '/Im1 Do'),
+    'certificates embed the organisation JPEG template as the page background'
+);
+$proposalSource = (string) file_get_contents(dirname(__DIR__) . '/app/Controllers/ProposalController.php');
+$assert(
+    str_contains($proposalSource, "'+3 days'") && str_contains($proposalSource, 'venueConflict(')
+        && str_contains($proposalSource, 'mb_strlen($note) < 10') && str_contains($proposalSource, 'EVENT_LEVELS'),
+    'proposals need 3 days notice, block venue clashes, and rejections must explain why'
+);
+
+$checkinView = (string) file_get_contents(dirname(__DIR__) . '/app/Views/student/checkin.php');
+$assert(
+    str_contains($checkinView, 'data-scanner') && str_contains($checkinView, 'id="checkin-form"')
+        && is_file(dirname(__DIR__) . '/public/assets/js/qr-scanner.js')
+        && is_file(dirname(__DIR__) . '/public/assets/vendor/jsqr/jsQR.js')
+        && str_contains(\CampusHub\Core\SecurityHeaders::defaults()['Permissions-Policy'], 'camera=(self)')
+        && str_contains((string) file_get_contents(dirname(__DIR__) . '/app/Views/committee/attendance.php'), '/committee/attendance/update'),
+    'students can scan the check-in QR in the app (camera allowed for this site only); panitia keep manual attendance'
+);
+
+$expectedTests = 209;
 echo sprintf("\n%d/%d tests passed.\n", $passed, $expectedTests);
 $exitCode = $failed === 0 && $passed === $expectedTests ? 0 : 1;
 ob_end_flush();

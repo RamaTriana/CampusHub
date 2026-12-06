@@ -20,6 +20,7 @@ final class AdminOperationsModel
 
     public function dashboard(): array
     {
+        EventStatus::sync($this->connection);
         $summary = $this->connection->query(
             'SELECT
                 (SELECT COUNT(*) FROM event) AS events,
@@ -28,7 +29,8 @@ final class AdminOperationsModel
                 (SELECT COUNT(*) FROM users) AS users,
                 (SELECT COUNT(*) FROM pendaftaran) AS registrations,
                 (SELECT COUNT(*) FROM pendaftaran WHERE status = \'Menunggu\') AS pending_registrations,
-                (SELECT COUNT(*) FROM event WHERE status = \'Draft\') AS draft_events'
+                (SELECT COUNT(*) FROM event WHERE status = \'Draft\') AS draft_events,
+                (SELECT COUNT(*) FROM event WHERE status = \'Diajukan\') AS pending_proposals'
         )->fetch_assoc();
 
         if (!is_array($summary)) {
@@ -55,10 +57,60 @@ final class AdminOperationsModel
              LIMIT 5'
         )->fetch_all(MYSQLI_ASSOC);
 
+        // Events per month for the last six months (by event date).
+        $firstMonth = (new \DateTimeImmutable('first day of this month'))->modify('-5 months');
+        $monthRows = PreparedQuery::execute(
+            $this->connection,
+            'SELECT DATE_FORMAT(tanggal, \'%Y-%m\') AS bulan, COUNT(*) AS total
+             FROM event WHERE tanggal >= ? GROUP BY bulan',
+            [$firstMonth->format('Y-m-d')]
+        )->fetch_all(MYSQLI_ASSOC);
+        $byMonth = array_column($monthRows, 'total', 'bulan');
+        $trend = [];
+        for ($i = 0; $i < 6; $i++) {
+            $month = $firstMonth->modify("+{$i} months");
+            $trend[] = ['month' => $month->format('Y-m'), 'total' => (int) ($byMonth[$month->format('Y-m')] ?? 0)];
+        }
+
+        // Attendance rate: present / approved registrations.
+        $attendance = $this->connection->query(
+            'SELECT
+                (SELECT COUNT(*) FROM pendaftaran WHERE status = \'Disetujui\') AS approved,
+                (SELECT COUNT(*) FROM kehadiran WHERE status_hadir = \'Hadir\') AS present'
+        )->fetch_assoc() ?: ['approved' => 0, 'present' => 0];
+
+        // Most wanted events and the most active organisations.
+        $topEvents = $this->connection->query(
+            'SELECT e.id_event, e.judul, e.kuota, o.nama_organisasi,
+                    COUNT(p.id_pendaftaran) AS pendaftar
+             FROM event e
+             INNER JOIN organisasi o ON o.id_organisasi = e.id_organisasi
+             LEFT JOIN pendaftaran p ON p.id_event = e.id_event
+             GROUP BY e.id_event, e.judul, e.kuota, o.nama_organisasi
+             HAVING pendaftar > 0
+             ORDER BY pendaftar DESC, e.tanggal DESC
+             LIMIT 5'
+        )->fetch_all(MYSQLI_ASSOC);
+        $organizationActivity = $this->connection->query(
+            'SELECT o.id_organisasi, o.nama_organisasi,
+                    COUNT(DISTINCT e.id_event) AS events,
+                    COUNT(p.id_pendaftaran) AS pendaftar
+             FROM organisasi o
+             LEFT JOIN event e ON e.id_organisasi = o.id_organisasi
+             LEFT JOIN pendaftaran p ON p.id_event = e.id_event
+             GROUP BY o.id_organisasi, o.nama_organisasi
+             ORDER BY events DESC, pendaftar DESC
+             LIMIT 5'
+        )->fetch_all(MYSQLI_ASSOC);
+
         return [
             'stats' => array_map('intval', $summary),
             'recentEvents' => $recentEvents,
             'upcomingEvents' => $upcomingEvents,
+            'topEvents' => $topEvents,
+            'organizationActivity' => $organizationActivity,
+            'trend' => $trend,
+            'attendance' => array_map('intval', $attendance),
         ];
     }
 
@@ -500,7 +552,7 @@ final class AdminOperationsModel
         $values = [];
         $status = $filters['status'] ?? '';
 
-        if (in_array($status, ['Draft', 'Publish', 'Selesai'], true)) {
+        if (in_array($status, EVENT_STATUSES, true)) {
             $conditions[] = 'e.status = ?';
             $values[] = $status;
         }

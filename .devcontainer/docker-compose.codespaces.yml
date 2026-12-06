@@ -1,0 +1,8 @@
+# Codespaces only: serve the checked-out code directly so edits show up at once.
+services:
+  app:
+    volumes:
+      - ..:/var/www/html:cached
+      - uploads:/var/www/html/assets/uploads
+    environment:
+      APP_ENV: local

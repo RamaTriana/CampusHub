@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use CampusHub\Controllers\HomeController;
+use CampusHub\Controllers\ProposalController;
 use CampusHub\Controllers\AuthController;
 use CampusHub\Controllers\CertificateController;
 use CampusHub\Controllers\AdminController;
@@ -12,6 +13,7 @@ use CampusHub\Controllers\AdminOrganizationController;
 use CampusHub\Controllers\AdminOperationsController;
 use CampusHub\Controllers\CommitteeController;
 use CampusHub\Controllers\StudentController;
+use CampusHub\Controllers\VerificationController;
 use CampusHub\Core\Router;
 
 return static function (Router $router): void {
@@ -77,6 +79,7 @@ return static function (Router $router): void {
     $router->get('/committee/participants', [CommitteeController::class, 'participants'], $committeeMiddleware);
     $router->get('/committee/participants/export', [CommitteeController::class, 'exportParticipants'], $committeeMiddleware);
     $router->get('/committee/attendance', [CommitteeController::class, 'attendance'], $committeeMiddleware);
+    $router->post('/committee/participants/status', [CommitteeController::class, 'updateRegistration'], $committeeWriteMiddleware);
     $router->post('/committee/attendance/update', [CommitteeController::class, 'updateAttendance'], $committeeWriteMiddleware);
     $router->post('/committee/checkin/open', [CommitteeController::class, 'openCheckin'], $committeeWriteMiddleware);
     $router->post('/committee/checkin/close', [CommitteeController::class, 'closeCheckin'], $committeeWriteMiddleware);
@@ -85,6 +88,8 @@ return static function (Router $router): void {
     $router->post('/committee/documentation/delete', [CommitteeController::class, 'deleteDocumentation'], $committeeWriteMiddleware);
     $router->get('/committee/certificates', [CommitteeController::class, 'certificates'], $committeeMiddleware);
     $router->post('/committee/certificates/issue', [CommitteeController::class, 'issueCertificate'], $committeeWriteMiddleware);
+    $router->post('/committee/certificates/template', [CommitteeController::class, 'uploadCertificateTemplate'], $committeeWriteMiddleware);
+    $router->post('/committee/certificates/generate', [CommitteeController::class, 'generateCertificates'], $committeeWriteMiddleware);
     $router->get('/committee/profile', [CommitteeController::class, 'profile'], $committeeMiddleware);
     $router->post('/committee/profile', [CommitteeController::class, 'updateProfile'], $committeeWriteMiddleware);
     $router->get('/student/dashboard', $studentDashboard, ['auth', ['role', ROLE_STUDENT]]);
@@ -100,6 +105,9 @@ return static function (Router $router): void {
     $router->get('/student/schedule', [StudentController::class, 'schedule'], $studentMiddleware);
     $router->get('/student/checkin', [StudentController::class, 'checkinForm'], $studentMiddleware);
     $router->post('/student/checkin', [StudentController::class, 'checkin'], $studentWriteMiddleware);
+    $router->get('/student/organizations', [StudentController::class, 'organizations'], $studentMiddleware);
+    $router->get('/student/organizations/detail', [StudentController::class, 'organizationDetail'], $studentMiddleware);
+    $router->get('/student/attendance', [StudentController::class, 'attendance'], $studentMiddleware);
     $router->get('/student/certificates', [StudentController::class, 'certificates'], $studentMiddleware);
     $router->get('/student/profile', [StudentController::class, 'profile'], $studentMiddleware);
     $router->post('/student/profile', [StudentController::class, 'updateProfile'], $studentWriteMiddleware);
@@ -121,5 +129,21 @@ return static function (Router $router): void {
         ['role', ROLE_ADMIN, ROLE_COMMITTEE, ROLE_STUDENT],
     ]);
 
-    $router->get('/', [AuthController::class, 'showLogin'], ['guest']);
+    // Event proposals (panitia propose, admin approves) and SKKM rules.
+    $proposalCommittee = ['auth', ['role', ROLE_COMMITTEE]];
+    $proposalAdmin = ['auth', ['role', ROLE_ADMIN]];
+    $router->get('/committee/proposals', [ProposalController::class, 'index'], $proposalCommittee);
+    $router->get('/committee/proposals/form', [ProposalController::class, 'form'], $proposalCommittee);
+    $router->post('/committee/proposals/save', [ProposalController::class, 'save'], [...$proposalCommittee, 'csrf']);
+    $router->get('/admin/proposals', [ProposalController::class, 'board'], $proposalAdmin);
+    $router->get('/admin/proposals/detail', [ProposalController::class, 'detail'], $proposalAdmin);
+    $router->post('/admin/proposals/decide', [ProposalController::class, 'decide'], [...$proposalAdmin, 'csrf']);
+    $router->get('/admin/skkm', [ProposalController::class, 'rules'], $proposalAdmin);
+    $router->post('/admin/skkm', [ProposalController::class, 'saveRules'], [...$proposalAdmin, 'csrf']);
+
+    // Public: anyone holding a certificate code can check it (issue #10).
+    $router->get('/verify', [VerificationController::class, 'show']);
+
+    // Public landing page (3D campus + upcoming events).
+    $router->get('/', [HomeController::class, 'index']);
 };

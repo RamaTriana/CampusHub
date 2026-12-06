@@ -2,7 +2,7 @@
 
 $pageTitle = 'Sertifikat | ' . APP_NAME;
 $pageCSS = ['admin.css', 'sidebar.css', 'topbar.css', 'tables.css', 'buttons.css', 'alerts.css'];
-require dirname(__DIR__, 4) . '/includes/admin/layout-start.php';
+require dirname(__DIR__, 4) . '/app/Views/layouts/admin/layout-start.php';
 $paginationQuery = http_build_query(array_filter($filters, static fn (string $value): bool => $value !== ''));
 ?>
 <section class="ch-content ch-admin-page">
@@ -27,7 +27,7 @@ $paginationQuery = http_build_query(array_filter($filters, static fn (string $va
             <td><?= \CampusHub\Core\View::escape($item['judul']) ?></td>
             <td><?= \CampusHub\Core\View::escape($item['status_hadir']) ?><br><small><?= \CampusHub\Core\View::escape($item['waktu_checkin'] ?? '') ?></small></td>
             <td><?= \CampusHub\Core\View::escape($item['status']) ?></td>
-            <td><?= \CampusHub\Core\View::escape(number_format((float) $item['skkm_points'], 2, ',', '.')) ?></td>
+            <td><?= \CampusHub\Core\View::escape(number_format((float) ($item['skkm_points'] ?? 0), 2, ',', '.')) ?></td>
             <td><?= \CampusHub\Core\View::escape($item['tanggal_upload']) ?></td>
             <td><?php if ($item['status'] === 'Terbit' && $safePdf) : ?><a href="/certificates/download?id=<?= (int) $item['id_sertifikat'] ?>">Lihat PDF</a><?php else : ?><?= \CampusHub\Core\View::escape($filename) ?><?php endif; ?></td>
         </tr><?php endforeach; endif; ?>
@@ -39,4 +39,4 @@ $paginationQuery = http_build_query(array_filter($filters, static fn (string $va
         <?php if ($page < $pages) : ?><a class="btn btn-outline btn-sm" href="?<?= \CampusHub\Core\View::escape($paginationQuery) ?><?= $paginationQuery !== '' ? '&amp;' : '' ?>page=<?= $page + 1 ?>">Berikutnya</a><?php endif; ?>
     </nav><?php endif; ?>
 </section>
-<?php require dirname(__DIR__, 4) . '/includes/admin/layout-end.php'; ?>
+<?php require dirname(__DIR__, 4) . '/app/Views/layouts/admin/layout-end.php'; ?>

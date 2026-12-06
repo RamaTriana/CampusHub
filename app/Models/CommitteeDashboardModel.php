@@ -19,6 +19,7 @@ final class CommitteeDashboardModel
 
     public function dashboardData(int $committeeId): array
     {
+        EventStatus::sync($this->connection);
         return [
             'stats' => $this->stats($committeeId),
             'events' => $this->events($committeeId),

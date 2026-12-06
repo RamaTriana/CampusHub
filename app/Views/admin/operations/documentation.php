@@ -2,7 +2,7 @@
 
 $pageTitle = 'Dokumentasi | ' . APP_NAME;
 $pageCSS = ['admin.css', 'sidebar.css', 'topbar.css', 'tables.css', 'buttons.css', 'alerts.css'];
-require dirname(__DIR__, 4) . '/includes/admin/layout-start.php';
+require dirname(__DIR__, 4) . '/app/Views/layouts/admin/layout-start.php';
 $paginationQuery = http_build_query(array_filter($filters, static fn (string $value): bool => $value !== ''));
 ?>
 <section class="ch-content ch-admin-page">
@@ -27,7 +27,7 @@ $paginationQuery = http_build_query(array_filter($filters, static fn (string $va
             <td><?= \CampusHub\Core\View::escape($item['keterangan'] ?? '') ?></td>
             <td><?= \CampusHub\Core\View::escape($item['nama_panitia']) ?></td>
             <td><?= \CampusHub\Core\View::escape($item['created_at']) ?></td>
-            <td><form method="post" action="/admin/documentation/hapus" onsubmit="return confirm('Hapus dokumentasi ini?')"><?= \CampusHub\Core\View::csrfField() ?><input type="hidden" name="id" value="<?= (int) $item['id_dokumentasi'] ?>"><button class="btn btn-warning btn-sm" type="submit">Hapus</button></form></td>
+            <td><form method="post" action="/admin/documentation/hapus" data-confirm="Hapus dokumentasi ini?"><?= \CampusHub\Core\View::csrfField() ?><input type="hidden" name="id" value="<?= (int) $item['id_dokumentasi'] ?>"><button class="btn btn-warning btn-sm" type="submit">Hapus</button></form></td>
         </tr><?php endforeach; endif; ?>
         </tbody>
     </table></div>
@@ -37,4 +37,4 @@ $paginationQuery = http_build_query(array_filter($filters, static fn (string $va
         <?php if ($page < $pages) : ?><a class="btn btn-outline btn-sm" href="?<?= \CampusHub\Core\View::escape($paginationQuery) ?><?= $paginationQuery !== '' ? '&amp;' : '' ?>page=<?= $page + 1 ?>">Berikutnya</a><?php endif; ?>
     </nav><?php endif; ?>
 </section>
-<?php require dirname(__DIR__, 4) . '/includes/admin/layout-end.php'; ?>
+<?php require dirname(__DIR__, 4) . '/app/Views/layouts/admin/layout-end.php'; ?>

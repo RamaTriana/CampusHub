@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
+  <defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fc6f2"/><stop offset="1" stop-color="#eef5ff"/></linearGradient></defs>
+  <rect width="1600" height="900" fill="url(#s)"/>
+  <ellipse cx="800" cy="820" rx="620" ry="110" fill="#6ea24f"/>
+  <g transform="translate(460 520)">
+    <rect x="0" y="60" width="460" height="230" fill="#f1e7cf"/>
+    <rect x="-10" y="135" width="480" height="10" fill="#fbf7ee"/><rect x="-10" y="210" width="480" height="10" fill="#fbf7ee"/>
+    <rect x="70" y="70" width="26" height="210" fill="#3e4952"/><rect x="215" y="70" width="26" height="210" fill="#3e4952"/><rect x="360" y="70" width="26" height="210" fill="#3e4952"/>
+    <path d="M-20 62 L75 -10 L170 62Z M135 62 L230 -10 L325 62Z M290 62 L385 -10 L480 62Z" fill="#c4442b"/>
+  </g>
+  <g transform="translate(1010 560)"><rect x="0" y="40" width="70" height="210" fill="#fbf7ee"/><path d="M-15 42 L35 -10 L85 42Z" fill="#c4442b"/></g>
+  <g fill="#f4f2ee" transform="translate(780 620)"><rect x="-40" y="120" width="80" height="40" fill="#8c9399"/><ellipse cx="0" cy="110" rx="34" ry="18"/><rect x="-9" y="40" width="18" height="70"/><circle cx="0" cy="30" r="11"/><path d="M-60 100 A60 60 0 1 1 60 100" fill="none" stroke="#f4f2ee" stroke-width="8"/></g>
+  <rect x="520" y="850" width="340" height="30" fill="#3d8ee0"/>
+  <text x="690" y="842" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="30" fill="#ffffff" stroke="#9fb4c8" stroke-width=".6">POLITEKNIK NEGERI BALI</text>
+</svg>

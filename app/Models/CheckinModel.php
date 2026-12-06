@@ -46,7 +46,7 @@ final class CheckinModel
                 $this->connection->rollback();
                 return ['status' => 'not_found'];
             }
-            if ($event['status'] !== 'Publish') {
+            if (!in_array($event['status'], ['Publish', 'Berlangsung'], true)) {
                 $this->connection->rollback();
                 return ['status' => 'not_published'];
             }

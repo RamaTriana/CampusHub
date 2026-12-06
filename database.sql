@@ -13,6 +13,8 @@ CREATE TABLE organisasi (
     nama_organisasi VARCHAR(100) NOT NULL,
     logo VARCHAR(255) DEFAULT NULL,
     deskripsi TEXT,
+    -- JPEG background each organisation prepares for its own certificates
+    template_sertifikat VARCHAR(255) DEFAULT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -43,6 +45,14 @@ CREATE TABLE kategori_event (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Campus venues that events can book (M3: proposal flow).
+CREATE TABLE gedung (
+    id_gedung INT AUTO_INCREMENT PRIMARY KEY,
+    nama_gedung VARCHAR(100) NOT NULL UNIQUE,
+    kapasitas INT NOT NULL DEFAULT 0,
+    keterangan VARCHAR(255) DEFAULT NULL
+);
+
 CREATE TABLE event (
     id_event INT AUTO_INCREMENT PRIMARY KEY,
 
@@ -61,9 +71,28 @@ CREATE TABLE event (
 
     kuota INT NOT NULL,
 
-    status ENUM('Draft','Publish','Selesai') DEFAULT 'Draft',
+    -- Draft -> Diajukan (proposal) -> Publish | Ditolak; Publish -> Berlangsung -> Selesai
+    status ENUM('Draft','Diajukan','Ditolak','Publish','Berlangsung','Selesai','Dibatalkan') DEFAULT 'Draft',
+
+    -- Proposal details (panitia submits, admin approves)
+    id_gedung INT DEFAULT NULL,
+    jam_selesai TIME DEFAULT NULL,
+    tingkat ENUM('Internal','Jurusan','Kampus','Regional','Nasional','Internasional') NOT NULL DEFAULT 'Kampus',
+    skkm_peserta DECIMAL(5,2) NOT NULL DEFAULT 0,
+    skkm_panitia DECIMAL(5,2) NOT NULL DEFAULT 0,
+    butuh_dana TINYINT(1) NOT NULL DEFAULT 0,
+    dana_diajukan INT UNSIGNED NOT NULL DEFAULT 0,
+    proposal TEXT DEFAULT NULL,
+    catatan_admin VARCHAR(500) DEFAULT NULL,
+    diajukan_pada DATETIME DEFAULT NULL,
 
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_event_gedung
+    FOREIGN KEY (id_gedung)
+    REFERENCES gedung(id_gedung)
+    ON UPDATE CASCADE
+    ON DELETE SET NULL,
 
     CONSTRAINT fk_event_organisasi
     FOREIGN KEY (id_organisasi)
@@ -136,6 +165,10 @@ CREATE TABLE sertifikat (
 
     skkm_points DECIMAL(8,2) NOT NULL DEFAULT 0,
 
+    -- Public verification code (issue #10), e.g. K7M2-QX9P-ZT4H.
+    -- NULL for certificates uploaded manually before this feature.
+    kode_verifikasi CHAR(14) DEFAULT NULL UNIQUE,
+
     tanggal_upload TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT fk_sertifikat_kehadiran
@@ -188,6 +221,21 @@ CREATE TABLE sesi_checkin (
     CONSTRAINT fk_sesi_checkin_user
     FOREIGN KEY (dibuat_oleh)
     REFERENCES users(id_user)
+    ON UPDATE CASCADE
+    ON DELETE CASCADE
+);
+
+-- SKKM points by category and level (campus rules). Panitia earn points too.
+CREATE TABLE aturan_skkm (
+    id_aturan INT AUTO_INCREMENT PRIMARY KEY,
+    id_kategori INT NOT NULL,
+    tingkat ENUM('Internal','Jurusan','Kampus','Regional','Nasional','Internasional') NOT NULL,
+    poin_peserta DECIMAL(5,2) NOT NULL DEFAULT 0,
+    poin_panitia DECIMAL(5,2) NOT NULL DEFAULT 0,
+    UNIQUE KEY uq_aturan (id_kategori, tingkat),
+    CONSTRAINT fk_aturan_kategori
+    FOREIGN KEY (id_kategori)
+    REFERENCES kategori_event(id_kategori)
     ON UPDATE CASCADE
     ON DELETE CASCADE
 );
